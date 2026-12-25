@@ -39,10 +39,11 @@ html body .wrap input,html body .wrap select,html body .center-modal select{back
 html body .wrap .btn:disabled{opacity:.75!important}
 html body .wrap .tab:focus-visible,html body .wrap .btn:focus-visible,html body .wrap input:focus-visible,html body .wrap select:focus-visible{outline:2px solid #f5d27a!important;outline-offset:2px}
 </style>
+<script defer src="back-navigation.js?v=20261226-safe-back"></script>
 </head>
 <body>
 <main class="wrap">
-<header class="top"><div><div class="brand">CASH BACK</div><div class="sub">لوحة الإدارة / مركز التجديدات</div></div><div class="top-actions"><button class="btn secondary" id="theme-toggle" type="button"><span id="theme-icon">🌙</span></button><a class="btn secondary center-link" href="customers.html">← الإدارة</a></div></header>
+<header class="top"><div><div class="brand">CASH BACK</div><div class="sub">لوحة الإدارة / مركز التجديدات</div></div><div class="top-actions"><button class="btn secondary" id="theme-toggle" type="button"><span id="theme-icon">🌙</span></button><a data-cb-back="customers.html" class="btn secondary center-link" href="customers.html">↩️ رجوع</a></div></header>
 <section class="hero center-hero"><h1>🔄 مركز إدارة التجديدات</h1><p>تأكيد التجديد، متابعة الدفع، التوزيع، وتسجيل التفعيل من مكان واحد. التفعيل عند شركة الاتصالات والإرسال بالواتساب يظلان يدويين.</p></section>
 <section class="panel"><div class="center-toolbar"><label for="month">شهر التجديد</label><input id="month" type="month"><button class="btn secondary" id="refresh">🔄 تحديث</button></div><div class="tabs" style="margin-top:12px"><button class="tab active" data-day="1">📅 تجديد يوم 1</button><button class="tab" data-day="16">📅 تجديد يوم 16</button></div><div id="toast" class="toast" role="status"></div><div id="error" class="center-error"></div></section>
 <section class="stats" id="stats"></section>

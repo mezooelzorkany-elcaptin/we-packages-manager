@@ -91,10 +91,11 @@ html,body{color-scheme:dark}
 .field.full[style]{background:#202127!important;color:#f4f1e8!important;border:1px solid #4b4028!important}
 .field.full[style] label,.field.full[style] small{color:#e2d6b7!important}
 </style>
+<script defer src="back-navigation.js?v=20261226-safe-back"></script>
 </head>
 <body>
 <main class="wrap">
-<div class="top"><div class="title">🔄 تجديد العميل</div><button class="back" onclick="location.href='customers.html'">↩️ رجوع للعملاء</button></div>
+<div class="top"><div class="title">🔄 تجديد العميل</div><button data-cb-back="customers.html" class="back" onclick="location.href='customers.html'">↩️ رجوع</button></div>
 <section id="customerCard" class="card customer"><h2 id="name">جاري تحميل العميل...</h2><p id="phone"></p><p id="package"></p><p id="currentRenewal"></p></section>
 <section id="formCard" class="card"><div class="section-title">📋 بيانات التجديد</div><div class="primary-number-panel"><label for="renewPrimaryNumber">📲 الرقم الأساسي اللي هتجدد عليه</label><select id="renewPrimaryNumber"><option value="">جاري تحميل الأرقام...</option></select><div class="primary-number-note" id="primaryNumberHint">تقدر تختار رقمًا أساسيًا مختلفًا أثناء التجديد. تغيير الرقم لن يتم إلا بعد تأكيد العملية.</div><div class="primary-number-question" id="primaryNumberQuestion"><strong>هل العميل استهلك الجيجات المخصصة له على الرقم القديم؟</strong><p style="margin:0;font-size:13px">لو استهلكها، هنسجلها كاستهلاك على الرقم القديم عشان ما ترجعش للمخزون المتاح.</p><label><input type="radio" name="primaryConsumed" value="yes"> أيوه، استهلكها — ثبّت الخصم</label><label><input type="radio" name="primaryConsumed" value="no" checked> لأ، لسه ما استهلكهاش</label></div></div><div class="grid">
 <div class="field"><label>💰 مبلغ التجديد</label><input id="amount" type="number" min="0" step="0.01"></div>

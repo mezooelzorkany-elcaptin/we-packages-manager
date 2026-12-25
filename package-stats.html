@@ -32,9 +32,10 @@ h1{font-size:25px;margin:0 0 8px}.muted{color:#b7b2c8;font-size:14px;line-height
 .renewal-card .count{font-size:30px}.renewal-card .unit{line-height:1.5}
 .renewal-card.selected{box-shadow:0 0 0 2px #ffe08a}
 @media(max-width:520px){main{padding:18px 12px 110px}.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{padding:12px;min-height:115px}.count{font-size:30px}}
-</style></head>
+</style><script defer src="back-navigation.js?v=20261226-safe-back"></script>
+</head>
 <body><main>
-<header class="heading"><div><h1>📊 إحصائية الباقات</h1><div class="muted">عدد العملاء في كل حجم باقة — من بيانات العملاء المسجلة</div></div><div class="actions"><button class="primary" id="refresh">↻ تحديث الإحصائية</button><button id="back" onclick="location.href='customers.html'">رجوع للعملاء</button></div></header>
+<header class="heading"><div><h1>📊 إحصائية الباقات</h1><div class="muted">عدد العملاء في كل حجم باقة — من بيانات العملاء المسجلة</div></div><div class="actions"><button class="primary" id="refresh">↻ تحديث الإحصائية</button><button data-cb-back="customers.html" id="back" onclick="location.href='customers.html'">↩️ رجوع</button></div></header>
 <section class="renewal-home" id="renewalHome" hidden></section><section class="summary" id="summary" hidden><div class="summary-card">جاري تحميل بيانات الباقات...</div></section>
 <div id="status"></div><section id="customerResults" hidden style="margin-top:24px;border:1px solid #4b405f;border-radius:16px;background:#201d2b;padding:18px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 id="resultTitle" style="margin:0 0 6px;font-size:20px">عملاء الباقة</h2><div id="resultCount" class="muted"></div></div><button id="closeResults">إغلاق القائمة</button></div><div id="resultList" style="display:grid;gap:10px;margin-top:16px"></div></section>
 </main>

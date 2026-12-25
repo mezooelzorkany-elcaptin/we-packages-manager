@@ -699,6 +699,7 @@ html.dark-mode .overview-card,html.dark-mode .smart-box{background:#201b2b!impor
 @media(max-width:900px){.group-content{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:560px){.group-content{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:8px!important}}
 </style>
+<script defer src="back-navigation.js?v=20261226-safe-back"></script>
 </head>
 
 <body>
@@ -707,9 +708,7 @@ html.dark-mode .overview-card,html.dark-mode .smart-box{background:#201b2b!impor
 
     <div class="navigation">
 
-        <a href="customers.html" class="back-btn">
-            ↩️ رجوع للإدارة
-        </a>
+        <a data-cb-back="customers.html" href="customers.html" class="back-btn">↩️ رجوع</a>
 
     </div>
 
