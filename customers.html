@@ -12,7 +12,7 @@
 
 <title>العملاء | CASH BACK</title>
 
-<script src="theme.js?v=20261101-statsfix"></script>
+<script src="theme.js?v=20261225-cairo-renewal"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -3017,28 +3017,7 @@ function extractDate(value){
 
 
 function daysUntil(value){
-
-  const d =
-    extractDate(value);
-
-  if(!d)
-    return null;
-
-  const today =
-    new Date();
-
-  today.setHours(0,0,0,0);
-
-  return Math.ceil(
-    (
-      new Date(
-        d + "T00:00:00"
-      ) -
-      today
-    ) /
-    86400000
-  );
-
+  return window.CashbackRenewal.daysUntil(value);
 }
 
 
@@ -3911,16 +3890,7 @@ async function loadCustomers(){
 
   try{
 
-    const data =
-      await api(
-        "customers?select=*&deleted_at=is.null&order=next_renewal_date.asc"
-      );
-
-
-    customers =
-      Array.isArray(data)
-      ? data
-      : [];
+    customers = await window.CashbackRenewal.loadCustomers(path => api(path));
 
 
     updateStats();
@@ -3961,63 +3931,15 @@ async function loadCustomers(){
 
 
 function updateStats(){
-
-  // إجمالي العملاء يشمل كل السجلات، حتى المستبعدين من التجديد لهذا الشهر.
-  $("total").textContent =
-    customers.length;
-
-
-  // "مش هيجدد الشهر ده" يفضل موجود كعميل في قاعدة البيانات،
-  // لكن لا يُحسب كعميل نشط أو ضمن أرقام التجديد الأساسية.
-  $("active").textContent =
-    customers.filter(
-      c =>
-      c.status === "active" &&
-      !isSkippedThisMonth(c)
-    ).length;
-
-
-  // العميل الذي تم وضعه "مش هيجدد الشهر ده" يخرج من أرقام التجديد
-  // ومنتهي الصلاحية، ويظهر فقط في عداد "مش هيجدد — الشهر ده".
-  // قبل موعد دورة يوم 1، عداد "تجديد قريب" يطابق قائمة عملاء يوم 1.
-  // نستخدم نفس معيار فلتر يوم 1: renewal_day = 1، مع استبعاد غير المجددين.
-  $("soon").textContent =
-    customers.filter(
-      c =>
-        !isSkippedThisMonth(c) &&
-        Number(c.renewal_day) === 1
-    ).length;
-
-
-  $("expired").textContent =
-    customers.filter(
-      c => {
-
-        if(isSkippedThisMonth(c)){
-          return false;
-        }
-
-        const d =
-          daysUntil(
-            c.next_renewal_date
-          );
-
-        return(
-          d !== null &&
-          d < 0
-        );
-
-      }
-    ).length;
-
-
-  $("skipped").textContent =
-    customers.filter(
-      c => isSkippedThisMonth(c)
-    ).length;
-
+  const renewal = window.CashbackRenewal;
+  const ctx = renewal.calendar();
+  for (const [id, filter] of [
+    ["total","all"], ["active","active"], ["soon","soon"],
+    ["expired","expired"], ["skipped","skip_month"]
+  ]) {
+    $(id).textContent = customers.filter(c => renewal.matches(c, filter, ctx)).length;
+  }
 }
-
 
 
 function render(){
@@ -4036,6 +3958,9 @@ function render(){
   const status =
     $("statusFilter").value;
 
+
+  const rules = window.CashbackRenewal;
+  const ctx = rules.calendar();
 
   const filtered =
     customers.filter(
@@ -4062,83 +3987,8 @@ function render(){
           return false;
 
 
-        // فلاتر مواعيد التجديد تعرض فقط العملاء الذين سيجددون فعليًا.
-        // العميل الذي اختار "مش هيجدد الشهر ده" لا يظهر ضمن يوم 1 أو يوم 16 أو المخصص.
-        if(renewal === "skip_month"){
-          if(!isSkippedThisMonth(c))
-            return false;
-        }else{
-          if(isSkippedThisMonth(c))
-            return false;
-
-          if(
-            renewal === "1" &&
-            Number(c.renewal_day) !== 1
-          )
-            return false;
-
-
-          if(
-            renewal === "16" &&
-            Number(c.renewal_day) !== 16
-          )
-            return false;
-
-
-          if(
-            renewal === "custom" &&
-            c.renewal_type !== "custom"
-          )
-            return false;
-        }
-
-
-        const d =
-          daysUntil(
-            c.next_renewal_date
-          );
-
-
-        if(
-          status === "active" &&
-          c.status !== "active"
-        )
-          return false;
-
-
-        if(
-          status === "inactive" &&
-          c.status !== "inactive"
-        )
-          return false;
-
-
-        if(
-          status === "soon" &&
-          (
-            isSkippedThisMonth(c) ||
-            !(
-              d !== null &&
-              d >= 0 &&
-              d <= 7
-            )
-          )
-        )
-          return false;
-
-
-        if(
-          status === "expired" &&
-          (
-            isSkippedThisMonth(c) ||
-            !(
-              d !== null &&
-              d < 0
-            )
-          )
-        )
-          return false;
-
+        if (!rules.matches(c, renewal, ctx)) return false;
+        if (!rules.matches(c, status, ctx)) return false;
 
         return true;
 
@@ -4161,20 +4011,7 @@ function render(){
 
 
 function isSkippedThisMonth(c){
-
-  if(!c?.skip_renewal_month)
-    return false;
-
-  const now = new Date();
-
-  const month =
-    now.getFullYear() +
-    "-" +
-    String(now.getMonth() + 1).padStart(2,"0") +
-    "-01";
-
-  return String(c.skip_renewal_month).slice(0,10) === month;
-
+  return window.CashbackRenewal.isSkipped(c);
 }
 
 
@@ -4188,19 +4025,14 @@ async function toggleSkipRenewal(id){
   if(!c)
     return;
 
-  const skipped =
-    isSkippedThisMonth(c);
-
-  const month =
-    new Date(
-      new Date().getFullYear(),
-      new Date().getMonth(),
-      1
-    ).toISOString().slice(0,10);
+  const rules = window.CashbackRenewal;
+  const ctx = rules.calendar();
+  const skipped = rules.isSkipped(c, ctx);
+  const month = ctx.monthStart;
 
   try{
 
-    await api(
+    const updated = await api(
       "customers?id=eq." +
       encodeURIComponent(id),
       {
@@ -4213,6 +4045,10 @@ async function toggleSkipRenewal(id){
         })
       }
     );
+
+    if (!Array.isArray(updated) || !updated.length) {
+      throw new Error("لم يتم تأكيد تحديث العميل");
+    }
 
     await loadCustomers();
 
@@ -4250,6 +4086,10 @@ function card(c){
 
     renewalStatus =
       '<span style="color:#7c3aed">⏸️ مش هيجدد الشهر ده</span>';
+
+  }else if(c.status !== "active"){
+
+    renewalStatus = '<span style="color:#d93645">🔴 غير نشط</span>';
 
   }else if(d !== null){
 
@@ -4316,18 +4156,16 @@ function card(c){
 
         <span
           class="badge ${
-            c.status === "inactive"
-            ? "bad"
-            : skippedThisMonth
+            skippedThisMonth || c.status !== "active"
             ? "bad"
             : "ok"
           }"
         >
           ${
-            c.status === "inactive"
-            ? "🔴 موقوف"
-            : skippedThisMonth
+            skippedThisMonth
             ? "⏸️ مش هيجدد الشهر ده"
+            : c.status !== "active"
+            ? "🔴 غير نشط"
             : "🟢 نشط"
           }
         </span>
@@ -5518,7 +5356,7 @@ function customerMoveCleanPhone(value){return String(value||"").replace(/[٠-٩]
 function customerMoveGroup(number){const m=String(number?.notes||"").match(/\[GROUP:(1|16)\]/);return m?Number(m[1]):1;}
 function customerMoveTotal(number){const m=String(number?.notes||"").match(/\[TOTAL_GB:([0-9]+(?:\.[0-9]+)?)\]/);return m?Math.max(0,Number(m[1])||0):0;}
 function customerMoveUsed(number){const m=String(number?.notes||"").match(/\[USED_GB:([0-9]+(?:\.[0-9]+)?)\]/);return m?Math.max(0,Number(m[1])||0):0;}
-function customerMoveIsSkipped(customer){if(!customer?.skip_renewal_month)return false;const now=new Date(),month=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-01";return String(customer.skip_renewal_month).slice(0,10)===month;}
+function customerMoveIsSkipped(customer){return window.CashbackRenewal.isSkipped(customer);}
 function customerMoveLinked(phone){const p=customerMoveCleanPhone(phone);return customers.filter(x=>!customerMoveIsSkipped(x)&&customerMoveCleanPhone(x.primary_number)===p);}
 function customerMoveGB(value){const n=Number(value);return Number.isFinite(n)?Math.max(0,n):0;}
 function customerMoveGroupForCustomer(customer,oldNumber){if(oldNumber)return customerMoveGroup(oldNumber);const day=Number(customer?.renewal_day);return day===16?16:1;}

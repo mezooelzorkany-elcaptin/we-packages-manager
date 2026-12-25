@@ -1,5 +1,76 @@
 // CASH BACK — theme + navigation
 (function(){
+// Shared renewal rules. Calendar dates belong to Africa/Cairo (not UTC or the browser zone).
+const renewalDates = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+const dayMs = 86400000;
+function dateKey(value) {
+  const key = String(value ?? '').slice(0,10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+  const date = new Date(key + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === key ? key : null;
+}
+function calendar(now = new Date()) {
+  const parts = Object.fromEntries(renewalDates.formatToParts(now).map(p => [p.type, p.value]));
+  const today = parts.year + '-' + parts.month + '-' + parts.day;
+  const monthStart = parts.year + '-' + parts.month + '-01';
+  // UTC arithmetic here is on date-only keys, never on a Cairo local-midnight instant.
+  const next = new Date(monthStart + 'T00:00:00Z');
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  const nextMonthStart = next.toISOString().slice(0,10);
+  const end = new Date(today + 'T00:00:00Z');
+  end.setUTCDate(end.getUTCDate() + 7);
+  return { today, monthStart, nextMonthStart, soonEnd: end.toISOString().slice(0,10) };
+}
+function daysUntil(value, ctx = calendar()) {
+  const key = dateKey(value);
+  return key === null ? null : (Date.parse(key+'T00:00:00Z') - Date.parse(ctx.today+'T00:00:00Z')) / dayMs;
+}
+function isSkipped(c, ctx = calendar()) {
+  const key = dateKey(c?.skip_renewal_month);
+  return key !== null && key >= ctx.monthStart && key < ctx.nextMonthStart;
+}
+function matches(c, filter, ctx = calendar()) {
+  if (!c || c.deleted_at != null) return false;
+  if (filter === 'all') return true;
+  if (filter === 'skip_month') return isSkipped(c, ctx);
+  if (filter === 'inactive') return c.status === 'inactive';
+  if (c.status !== 'active' || isSkipped(c, ctx)) return false;
+  if (filter === 'active') return true;
+  if (filter === '1' || filter === '16') return Number(c.renewal_day) === Number(filter);
+  if (filter === 'custom') return c.renewal_type === 'custom';
+  const d = daysUntil(c.next_renewal_date, ctx);
+  if (filter === 'soon') return d !== null && d >= 0 && d <= 7;
+  if (filter === 'expired') return d !== null && d < 0;
+  return false;
+}
+function applyQuery(q, filter, ctx = calendar()) {
+  q = q.is('deleted_at', null);
+  if (filter === 'all') return q;
+  if (filter === 'skip_month') return q.gte('skip_renewal_month', ctx.monthStart).lt('skip_renewal_month', ctx.nextMonthStart);
+  if (filter === 'inactive') return q.eq('status', 'inactive');
+  // Same active and half-open monthly exclusion rule as matches().
+  q = q.eq('status', 'active').or('skip_renewal_month.is.null,skip_renewal_month.lt.' + ctx.monthStart + ',skip_renewal_month.gte.' + ctx.nextMonthStart);
+  if (filter === 'active') return q;
+  if (filter === '1' || filter === '16') return q.eq('renewal_day', Number(filter));
+  if (filter === 'custom') return q.eq('renewal_type', 'custom');
+  if (filter === 'soon') return q.gte('next_renewal_date', ctx.today).lte('next_renewal_date', ctx.soonEnd);
+  if (filter === 'expired') return q.lt('next_renewal_date', ctx.today);
+  throw new Error('Unknown renewal filter: ' + filter);
+}
+// Exact counters must not be compared with a silently truncated REST list.
+async function loadCustomers(fetchPage) {
+  const rows = [];
+  const base = 'customers?select=*&deleted_at=is.null&order=next_renewal_date.asc,id.asc&limit=500&offset=';
+  for (;;) {
+    const page = await fetchPage(base + rows.length);
+    if (!Array.isArray(page)) throw new Error('Invalid customers response');
+    if (!page.length) return rows;
+    rows.push(...page);
+  }
+}
+window.CashbackRenewal = Object.freeze({ calendar, daysUntil, isSkipped, matches, applyQuery, loadCustomers });
 const U='https://pgvbynefhqmyzjtccttl.supabase.co',K='sb_publishable_RMNG3j5xrijQx3HcbfEkbQ_wZkoJGrY',ADMIN='mezooelzorkany@gmail.com',themeKey='cashback-theme',ordersResetKey='cashback-orders-reset-at';
 function setupTheme(){
 const saved=localStorage.getItem(themeKey)||localStorage.getItem('app_theme')||'dark';
@@ -235,10 +306,40 @@ function styleStats(){if(document.getElementById('cb-nav-style'))return;const s=
 async function getAdminClient(){try{if(!window.supabase?.createClient)return null;return window.supabase.createClient(U,K,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){return null}}
 async function refreshCounts(){try{const c=await getAdminClient();if(!c)return;const s=await c.auth.getSession(),u=s.data.session?.user;if(!u||String(u.email||'').toLowerCase()!==ADMIN.toLowerCase())return;let resetAt=localStorage.getItem(ordersResetKey);if(!resetAt){resetAt=new Date().toISOString();localStorage.setItem(ordersResetKey,resetAt)}const {data,error}=await c.from('orders').select('order_number,status,created_at').in('status',['pending','payment_submitted']);if(error)return;const fresh=(data||[]).filter(x=>x.created_at&&new Date(x.created_at)>=new Date(resetAt));const n=document.getElementById('cbNewOrdersStatNum');if(n)n.textContent=fresh.length}catch(e){}}
 async function setupAccountBadge(){try{if(!/customers\.html$/i.test(location.pathname))return;const top=document.querySelector('.top');if(!top)return;const c=await getAdminClient();if(!c)return;const sessionResult=await c.auth.getSession();const user=sessionResult.data.session?.user;if(!user)return;const {data,error}=await c.from('cb_app_roles').select('role,active').eq('user_id',user.id).maybeSingle();if(error||!data?.active||!['owner','partner'].includes(data.role))return;let badge=document.getElementById('cbAccountRoleBadge');if(!badge){badge=document.createElement('span');badge.id='cbAccountRoleBadge';const actions=top.lastElementChild;if(actions)actions.insertBefore(badge,actions.firstChild);else top.appendChild(badge)}badge.textContent=data.role==='owner'?'المسؤول الرئيسي':'🤝 الشريك';badge.setAttribute('aria-label',data.role==='owner'?'حساب المسؤول الرئيسي':'حساب الشريك');badge.style.cssText='display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:8px 13px;border:1px solid #c9a449;border-radius:999px;background:linear-gradient(135deg,#302612,#17130b);color:#f5d77f;font-size:13px;font-weight:800;box-shadow:0 2px 9px #0002;direction:rtl';}catch(e){console.warn('تعذر تحديد نوع الحساب',e)}}
-async function refreshCustomerCounts(){try{const c=await getAdminClient();if(!c)return;const sessionResult=await c.auth.getSession();const user=sessionResult.data.session?.user;if(!user)return;const roleResult=await c.from('cb_app_roles').select('role,active').eq('user_id',user.id).maybeSingle();if(roleResult.error||!roleResult.data?.active||!['owner','partner'].includes(roleResult.data.role))return;const now=new Date(),year=now.getFullYear(),monthNum=now.getMonth()+1,month=year+'-'+String(monthNum).padStart(2,'0'),monthStart=month+'-01',monthEnd=year+'-'+String(monthNum).padStart(2,'0')+'-'+String(new Date(year,monthNum,0).getDate()).padStart(2,'0');const common=q=>q.is('deleted_at',null).eq('status','active').or('skip_renewal_month.is.null,skip_renewal_month.lt.'+monthStart+',skip_renewal_month.gt.'+monthEnd);const countDay=async day=>{const result=await common(c.from('customers').select('id',{count:'exact',head:true})).eq('renewal_day',day);if(result.error)throw result.error;return result.count??0};const [n1,n16]=await Promise.all([countDay(1),countDay(16)]);const d1=document.getElementById('cbDay1StatNum'),d16=document.getElementById('cbDay16StatNum');if(d1)d1.textContent=n1;if(d16)d16.textContent=n16;const soon=document.getElementById('soon');if(soon){const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);end.setDate(end.getDate()+7);const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const result=await common(c.from('customers').select('id',{count:'exact',head:true})).gte('next_renewal_date',fmt(start)).lte('next_renewal_date',fmt(end));if(!result.error)soon.textContent=result.count??0}}catch(e){console.warn('تعذر تحديث إحصائيات التجديد',e)}}
+async function refreshCustomerCounts(){
+  try {
+    const c = await getAdminClient();
+    if (!c) return;
+    const sessionResult = await c.auth.getSession();
+    const user = sessionResult.data.session?.user;
+    if (!user) return;
+    const roleResult = await c.from('cb_app_roles').select('role,active').eq('user_id',user.id).maybeSingle();
+    if (roleResult.error || !roleResult.data?.active || !['owner','partner'].includes(roleResult.data.role)) return;
+    const ctx = calendar();
+    const targets = [
+      ['cbDay1StatNum','1'], ['cbDay16StatNum','16'], ['soon','soon'],
+      ['total','all'], ['active','active'], ['expired','expired'], ['skipped','skip_month']
+    ].filter(([id]) => document.getElementById(id));
+    await Promise.all(targets.map(async ([id,filter]) => {
+      const result = await applyQuery(c.from('customers').select('id',{count:'exact',head:true}),filter,ctx);
+      if (result.error) throw result.error;
+      // Discard a previous day's response if the date changed in flight.
+      if (calendar().today === ctx.today) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = result.count ?? 0;
+      }
+    }));
+  } catch(e) {
+    console.warn('تعذر تحديث إحصائيات التجديد',e);
+  }
+}
 function hideCustomerList(){if(!/customers\.html$/i.test(location.pathname))return;const list=document.getElementById('list');if(!list)return;list.classList.add('customers-main-list-hidden');const searchPanel=list.previousElementSibling;if(searchPanel&&searchPanel.classList.contains('panel'))searchPanel.classList.add('customers-main-list-hidden');const heading=document.querySelector('.heading');if(heading){const add=heading.querySelector('.btn');if(add)add.style.display='none'}}
 function setupCustomerEditRoute(){if(!/customers\.html$/i.test(location.pathname))return;const id=new URLSearchParams(location.search).get('edit');if(!id)return;let tries=0;const timer=setInterval(()=>{tries++;const modal=document.getElementById('modal');const listReady=Array.isArray(window.customers)&&window.customers.some(x=>Number(x.id)===Number(id));if(typeof window.openEdit==='function'&&modal&&listReady){window.openEdit(Number(id));if(modal.classList.contains('show')){clearInterval(timer);return}}if(tries>150)clearInterval(timer)},200)}
-function setupCustomers(){if(!/customers\.html$/i.test(location.pathname))return;styleStats();hideCustomerList();hidePackagesOnCustomersPage();ensureAdminBottomNav();ensureRegistrationNav();setTimeout(ensureAdminBottomNav,300);setTimeout(ensureAdminBottomNav,1200);setTimeout(ensureAdminBottomNav,2500);setTimeout(ensureRegistrationNav,300);setTimeout(ensureRegistrationNav,1200);setupCustomerEditRoute();const stats=document.querySelector('.stats');if(!stats)return;const cards=Array.from(stats.querySelectorAll('.stat'));const find=t=>cards.find(c=>new RegExp(t).test(c.textContent||''));const total=find('إجمالي\\s*العملاء')||cards[0],soonCard=find('تجديد\\s*قريب'),skipCard=find('مش\\s*هيجدد'),day1=addStat('cbDay1Stat','تجديد يوم 1','1️⃣'),day16=addStat('cbDay16Stat','تجديد يوم 16','1️⃣6️⃣'),newOrders=addStat('cbNewOrdersStat','طلبات جديدة','🆕');const go=f=>{location.href='customers-list.html'+(f?'?filter='+encodeURIComponent(f):'')};if(total&&!total.dataset.cbBound){total.dataset.cbBound='1';total.classList.add('cb-nav-stat');total.addEventListener('click',()=>go('all'))}if(soonCard&&!soonCard.dataset.cbBound){soonCard.dataset.cbBound='1';soonCard.classList.add('cb-nav-stat');soonCard.addEventListener('click',()=>go('soon'))}if(skipCard&&!skipCard.dataset.cbBound){skipCard.dataset.cbBound='1';skipCard.classList.add('cb-nav-stat');skipCard.addEventListener('click',()=>go('skip_month'))}if(day1&&!day1.dataset.cbBound){day1.dataset.cbBound='1';day1.addEventListener('click',()=>go('1'))}if(day16&&!day16.dataset.cbBound){day16.dataset.cbBound='1';day16.addEventListener('click',()=>go('16'))}if(newOrders&&!newOrders.dataset.cbBound){newOrders.dataset.cbBound='1';newOrders.addEventListener('click',()=>location.href='new-orders.html')}refreshCustomerCounts();refreshCounts();setTimeout(refreshCustomerCounts,1000);setInterval(refreshCounts,15000);setInterval(refreshCustomerCounts,15000)}
+function setupCustomers(){if(!/customers\.html$/i.test(location.pathname))return;styleStats();hideCustomerList();hidePackagesOnCustomersPage();ensureAdminBottomNav();ensureRegistrationNav();setTimeout(ensureAdminBottomNav,300);setTimeout(ensureAdminBottomNav,1200);setTimeout(ensureAdminBottomNav,2500);setTimeout(ensureRegistrationNav,300);setTimeout(ensureRegistrationNav,1200);setupCustomerEditRoute();const stats=document.querySelector('.stats');if(!stats)return;const cards=Array.from(stats.querySelectorAll('.stat'));const find=t=>cards.find(c=>new RegExp(t).test(c.textContent||''));const total=find('إجمالي\\s*العملاء')||cards[0],soonCard=find('تجديد\\s*قريب'),skipCard=find('مش\\s*هيجدد'),day1=addStat('cbDay1Stat','تجديد يوم 1','1️⃣'),day16=addStat('cbDay16Stat','تجديد يوم 16','1️⃣6️⃣'),newOrders=addStat('cbNewOrdersStat','طلبات جديدة','🆕');const go=f=>{location.href='customers-list.html'+(f?'?filter='+encodeURIComponent(f):'')};if(total&&!total.dataset.cbBound){total.dataset.cbBound='1';total.classList.add('cb-nav-stat');total.addEventListener('click',()=>go('all'))}if(soonCard&&!soonCard.dataset.cbBound){soonCard.dataset.cbBound='1';soonCard.classList.add('cb-nav-stat');soonCard.addEventListener('click',()=>go('soon'))}if(skipCard&&!skipCard.dataset.cbBound){skipCard.dataset.cbBound='1';skipCard.classList.add('cb-nav-stat');skipCard.addEventListener('click',()=>go('skip_month'))}for(const [id,filter] of [['active','active'],['expired','expired']]){
+  const card=document.getElementById(id)?.closest('.stat');
+  if(card&&!card.dataset.cbBound){card.dataset.cbBound='1';card.classList.add('cb-nav-stat');card.addEventListener('click',()=>go(filter))}
+}
+if(day1&&!day1.dataset.cbBound){day1.dataset.cbBound='1';day1.addEventListener('click',()=>go('1'))}if(day16&&!day16.dataset.cbBound){day16.dataset.cbBound='1';day16.addEventListener('click',()=>go('16'))}if(newOrders&&!newOrders.dataset.cbBound){newOrders.dataset.cbBound='1';newOrders.addEventListener('click',()=>location.href='new-orders.html')}refreshCustomerCounts();refreshCounts();setTimeout(refreshCustomerCounts,1000);setInterval(refreshCounts,15000);setInterval(refreshCustomerCounts,15000)}
 async function setupNewOrdersReset(){if(!/new-orders\.html$/i.test(location.pathname))return;styleStats();let resetAt=localStorage.getItem(ordersResetKey);if(!resetAt){resetAt=new Date().toISOString();localStorage.setItem(ordersResetKey,resetAt)}const c=await getAdminClient();if(!c)return;async function apply(){try{const s=await c.auth.getSession(),u=s.data.session?.user;if(!u||String(u.email||'').toLowerCase()!==ADMIN.toLowerCase())return;const {data,error}=await c.from('orders').select('order_number,created_at,status').in('status',['pending','payment_submitted']);if(error)return;const fresh=(data||[]).filter(x=>x.created_at&&new Date(x.created_at)>=new Date(resetAt));const allowed=new Set(fresh.map(x=>String(x.order_number)));document.querySelectorAll('.order').forEach(card=>card.classList.toggle('cb-old-order-hidden',!allowed.has(String(card.dataset.order||''))));const visible=[...document.querySelectorAll('.order')].filter(x=>!x.classList.contains('cb-old-order-hidden')).length;const count=document.getElementById('count');if(count)count.textContent=visible+' طلب جديد';if(!visible&&document.getElementById('list')){const any=[...document.querySelectorAll('.order')].length;if(any)document.getElementById('list').insertAdjacentHTML('beforeend','<div class="empty cb-reset-empty">لا توجد طلبات جديدة حاليًا ✅</div>')}document.querySelectorAll('.cb-reset-empty').forEach(x=>x.style.display=visible?'none':'')}catch(e){}}await apply();setInterval(apply,15000)}
 function setupUnifiedBottomNav(){
 if(document.getElementById('cashback-unified-bottom-nav-style'))return;
