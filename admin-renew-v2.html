@@ -310,7 +310,7 @@ async function save(){
     if(Number.isNaN(parsedNext.getTime())||dateText(parsedNext)!==next) throw new Error('تاريخ التجديد غير صحيح');
     var chosenPrimary=cleanPhone($('renewPrimaryNumber').value);var oldPrimary=cleanPhone(customer.primary_number);var changingPrimary=!!chosenPrimary&&chosenPrimary!==oldPrimary;var consumed=document.querySelector('input[name="primaryConsumed"]:checked')?.value==='yes';if(changingPrimary&&!primaryNumbers.some(function(n){return cleanPhone(n.phone)===chosenPrimary;}))throw new Error('اختار رقمًا أساسيًا صحيحًا');if(changingPrimary&&consumed&&!primaryNumbers.some(function(n){return cleanPhone(n.phone)===oldPrimary;}))throw new Error('الرقم القديم غير موجود في سجل الأرقام؛ لا يمكن تثبيت الاستهلاك بأمان');
     var now=new Date().toISOString();
-    var order='REN-'+Date.now().toString(36).toUpperCase();
+    var order;
     var shot=null;
     var file=$('shot').files&&$('shot').files[0];
     if(file){
@@ -332,33 +332,23 @@ async function save(){
         reader.readAsDataURL(file);
       });
     }
-    await dbInsert('orders',{
-      order_number:order,customer_id:customer.id,subscriber_name:customer.subscriber_name,
-      phone:customer.phone,package_name:customer.package_name,package_gb:customer.allocated_gb,
-      original_price:amount,final_price:amount,payment_method:$('unpaid').checked?'آجل':payment,payment_screenshot:shot,
-      renewal_type:renewalType,renewal_day:renewalDay,status:$('unpaid').checked?'payment_due':'completed'
+    const result=await db.rpc('cb_atomic_renewal_v1',{
+      p_customer_id:customer.id,p_expected_due:customer.next_renewal_date||null,p_expected_last:customer.last_renewed_at||null,
+      p_cycle:customer.next_renewal_date||null,p_next:next,p_type:renewalType,p_day:renewalDay,p_amount:amount,
+      p_payment:$('unpaid').checked?'آجل':payment,p_unpaid:$('unpaid').checked,p_primary:chosenPrimary||null,
+      p_consumed:consumed,p_shot:shot,p_notes:$('notes').value.trim()||null
     });
-    await dbInsert('invoices',{
-      order_number:order,customer_id:customer.id,customer_name:customer.subscriber_name,
-      phone:customer.phone,package_name:customer.package_name,package_gb:customer.allocated_gb,
-      original_price:amount,discount_code:null,discount_amount:0,amount:amount,
-      notes:($('unpaid').checked?'تجديد آجل — مسجل في دفتر الديون':'تجديد يدوي — '+payment)+($('notes').value.trim()?' — '+$('notes').value.trim():'')
-    });
-    if($('unpaid').checked){
-      await dbInsert('package_debts',{
-        customer_id:customer.id,customer_name:customer.subscriber_name||'بدون اسم',
-        customer_phone:customer.phone||null,package_name:customer.package_name||null,
-        order_number:order,amount:amount,status:'unpaid',
-        notes:$('notes').value.trim()||null
-      });
+    if(result.error)throw new Error(result.error.message||'تعذر تسجيل التجديد');
+    if(!result.data||!result.data.order_number)throw new Error('لم يتم تأكيد النتيجة؛ راجع سجل العميل قبل إعادة المحاولة');
+    order=result.data.order_number;
+    next=String(result.data.next_renewal_date||next);
+    if(result.data.already_saved){
+      $('success').style.display='block';
+      $('success').textContent='✅ التجديد مسجل بالفعل، لم يتم إنشاء فاتورة أو حركة جديدة. رقم العملية: '+order;
+      b.textContent='تم التجديد بالفعل';
+      $('currentRenewal').textContent='📅 التجديد القادم: '+next;
+      return;
     }
-    if(changingPrimary&&consumed){var oldRecord=primaryNumbers.find(function(n){return cleanPhone(n.phone)===oldPrimary;});var used=primaryUsed(oldRecord)+Math.max(0,Number(customer.allocated_gb)||0);var cleanNotes=String(oldRecord.notes||'').replace(/\\[USED_GB:[0-9]+(?:\\.[0-9]+)?\\]\\s*/g,'').trim();var updatedNotes='[GROUP:'+primaryGroup(oldRecord)+'] [TOTAL_GB:'+primaryTotal(oldRecord)+'] [USED_GB:'+used+']'+(cleanNotes?' '+cleanNotes:'');var ledger=await db.from('primary_numbers').update({notes:updatedNotes}).eq('id',oldRecord.id).select('id').maybeSingle();if(ledger.error||!ledger.data)throw new Error('تعذر تثبيت الجيجات المستهلكة على الرقم القديم: '+(ledger.error&&ledger.error.message||'لم يتم تأكيد الحفظ'));}
-    await dbUpdateCustomer({primary_number:chosenPrimary||customer.primary_number||null,
-      payment_method:$('unpaid').checked?'آجل':payment,next_renewal_date:next,renewal_type:renewalType,
-      renewal_day:renewalDay,last_renewed_at:now,last_order_at:now,
-      total_orders:Number(customer.total_orders||0)+1,updated_at:now,status:'active',
-      skip_renewal_month:null
-    });
     $('success').style.display='block';
     $('success').innerHTML='✅ تم تجديد <b>'+esc(customer.subscriber_name||'العميل')+'</b> بنجاح'+($('unpaid').checked?'<br>⚠️ المبلغ اتسجل في دفتر الديون<br><a href="package-debts.html" style="display:inline-block;margin-top:10px;color:#5420b8;font-weight:900">📒 فتح دفتر الديون</a>':'')+'<br>رقم العملية: <b>'+esc(order)+'</b>';
     b.textContent='تم التجديد بنجاح';

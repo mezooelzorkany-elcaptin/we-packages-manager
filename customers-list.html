@@ -102,29 +102,13 @@ async function bulkRenew(){
         const amount=Math.max(0,Number(c.last_price||0)-Number(c.discount_amount||0));
         const renewalType=String(c.renewal_type||'day_1').toLowerCase();
         const storedDay=Number(c.renewal_day);
-        const renewalDay=renewalType==='day_1'?1:renewalType==='day_16'?16:((storedDay===1||storedDay===16)?storedDay:null);
+        const renewalDay=renewalType==='day_1'?1:renewalType==='day_16'?16:((storedDay>=1&&storedDay<=31)?storedDay:Number(String(c.next_renewal_date||'').slice(8,10))||null);
         const next=nextRenewalDate({...c,renewal_type:renewalType,renewal_day:renewalDay});
         if(!next)throw new Error('تاريخ التجديد غير محدد');
-        const order='REN-'+Date.now().toString(36).toUpperCase()+'-'+String(c.id);
-        const orderBody={order_number:order,customer_id:c.id,subscriber_name:c.subscriber_name,phone:c.phone,package_name:c.package_name,package_gb:c.allocated_gb,original_price:amount,final_price:amount,payment_method:'الدفع النقدي',payment_screenshot:null,renewal_type:renewalType,renewal_day:renewalDay,status:'completed'};
-        const invBody={order_number:order,customer_id:c.id,customer_name:c.subscriber_name,phone:c.phone,package_name:c.package_name,package_gb:c.allocated_gb,original_price:amount,discount_code:null,discount_amount:0,amount:amount,notes:'تجديد جماعي — الدفع النقدي'};
-        let rr=await fetch(U+'/rest/v1/orders',{method:'POST',headers,body:JSON.stringify(orderBody)});
-        if(!rr.ok)throw new Error('تعذر تسجيل الطلب');
-        rr=await fetch(U+'/rest/v1/invoices',{method:'POST',headers,body:JSON.stringify(invBody)});
-        if(!rr.ok)throw new Error('تعذر تسجيل الفاتورة');
-        rr=await fetch(U+'/rest/v1/customers?id=eq.'+encodeURIComponent(c.id),{method:'PATCH',headers,body:JSON.stringify({payment_method:'الدفع النقدي',next_renewal_date:next,renewal_type:renewalType,renewal_day:renewalDay,last_renewed_at:now,last_order_at:now,total_orders:Number(c.total_orders||0)+1,updated_at:now,status:'active',skip_renewal_month:null})});
-        const updatedRows=await rr.json().catch(()=>[]);
-        if(!rr.ok)throw new Error('تعذر تحديث العميل: '+(updatedRows?.message||updatedRows?.details||rr.status));
-        if(!Array.isArray(updatedRows)||updatedRows.length===0)throw new Error('لم يتغير سجل العميل في قاعدة البيانات؛ راجع صلاحيات التحديث (RLS) أو معرّف العميل');
-        const savedNext=String(updatedRows[0].next_renewal_date||'').slice(0,10);
-        if(savedNext!==next){
-          // PostgREST can return a stale row when a database trigger rewrites the date.
-          // Re-read the customer before deciding whether the update actually failed.
-          const verify=await fetch(U+'/rest/v1/customers?select=id,next_renewal_date,renewal_type,renewal_day&id=eq.'+encodeURIComponent(c.id),{headers:{apikey:K,Authorization:'Bearer '+token}});
-          const verifyRows=await verify.json().catch(()=>[]);
-          const actual=Array.isArray(verifyRows)&&verifyRows.length?String(verifyRows[0].next_renewal_date||'').slice(0,10):'';
-          if(!verify.ok||actual!==next)throw new Error('موعد التجديد المطلوب '+next+'، المحفوظ فعليًا '+(actual||'غير متاح')+'؛ لم يتم تأكيد التحديث');
-        }
+        const args={p_customer_id:c.id,p_expected_due:c.next_renewal_date||null,p_expected_last:c.last_renewed_at||null,p_cycle:c.next_renewal_date||null,p_next:next,p_type:renewalType,p_day:renewalDay,p_amount:amount,p_payment:'الدفع النقدي',p_unpaid:false,p_primary:null,p_consumed:false,p_shot:null,p_notes:'تجديد جماعي — الدفع النقدي'};
+        const rr=await db.rpc('cb_atomic_renewal_v1',args);
+        if(rr.error)throw new Error(rr.error.message||'تعذر تسجيل التجديد');
+        if(!rr.data||(!rr.data.already_saved&&String(rr.data.next_renewal_date)!==next))throw new Error('لم يتم تأكيد النتيجة؛ حدّث بيانات العميل قبل المحاولة');
         ok++;
       }catch(e){failed.push((c.subscriber_name||c.phone||c.id)+': '+e.message)}
     }
