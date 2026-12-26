@@ -25,7 +25,7 @@ input{background:#111216;border-color:#927139;color:#fff8e8}input::placeholder{c
 </style></head><body><main>
 <div class="top" hidden id="campaignTop"><div class="brand"><img class="brand-logo" src="logo.png" alt="CASH BACK باقات" width="210" height="118"></div><div class="badge">HAPPY NEW YEAR 2027</div></div>
 <header hidden id="campaignHeader"><small>مفاجأة رأس السنة من CASH BACK</small><h1>عجلة الحظ</h1><p>لف العجلة واكتشف مفاجأتك!</p><span class="date">تجديد 1 يناير 2027</span></header>
-<div class="card" id="loading" role="status">بنجهز العجلة…</div>
+<div class="card" id="loading" role="status">بنجهز الصفحة…</div><section id="entry" class="card" hidden><img src="logo.png" alt="CASH BACK باقات" width="180" style="display:block;max-width:100%;height:auto;margin:0 auto 8px"><h2>أهلاً بيك في CASH BACK</h2><p>استخدم كود المشاركة الخاص بيك عند إتاحته.</p><form id="codeForm"><label for="accessCode">كود المشاركة</label><input id="accessCode" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" required placeholder="الصق الكود المرسل ليك"><p id="codeError" class="error" role="alert"></p><button class="button" type="submit">متابعة</button></form></section>
 <section id="registration" class="card" hidden><div class="entry-title"><span class="tag">خطوة 1 من 2</span><h2>أهلاً بيك!</h2><p class="entry-sub">سجّل بيانات باقتك عشان تبدأ اللفة.</p></div><form id="reg">
 <label for="name">الاسم</label><input id="name" required maxlength="70" autocomplete="off" placeholder="اكتب اسمك بالكامل">
 <label for="phone">رقم الباقة</label><input id="phone" required type="tel" inputmode="numeric" dir="ltr" maxlength="16" autocomplete="off" placeholder="01xxxxxxxxx">
@@ -38,7 +38,7 @@ input{background:#111216;border-color:#927139;color:#fff8e8}input::placeholder{c
 <details class="rules" id="campaignRules" hidden><summary>شروط المشاركة</summary><p>العرض مخصص لعملاء تجديد 1 يناير 2027. لكل عميل مؤهل لفة واحدة مجانية. الخانات التسع متساوية في فرص الظهور. كل لفة عشوائية مستقلة، بحد أقصى 90 لفة إجمالًا، بدون حصة محددة لكل جائزة. النتيجة محفوظة ولا يمكن تكرار اللفة.</p><p>الجوائز تُنفذ بعد تأكيد التجديد. لا تُطبق على باقي الشهور. الجوائز مرتبطة برقم الباقة المسجل، وتُنفذ عند التجديد فقط.</p></details>
 <div class="notice">CASH BACK · كل سنة وإنت طيب!<br></div></main>
 <script>
-const endpoint='https://pgvbynefhqmyzjtccttl.supabase.co/functions/v1/ny27-wheel-play',token=new URLSearchParams(location.hash.slice(1)).get('invite')||'';
+const endpoint='https://pgvbynefhqmyzjtccttl.supabase.co/functions/v1/ny27-wheel-play';let token=new URLSearchParams(location.hash.slice(1)).get('invite')||'';
 let enteredName='',enteredPhone='';
 const segments=[
 {id:0,reward:'none',n:11,lines:['حظ','أوفر'],color:'#24252b',ink:'#fff1cc'},
@@ -73,7 +73,7 @@ function initWheel(){
  svg+='<circle cx="200" cy="200" r="46" fill="#0e1014" stroke="#876123" stroke-width="3"/><circle cx="200" cy="200" r="36" fill="url(#hub)" stroke="#f1d27c" stroke-width="2"/><text x="200" y="196" font-size="15" font-weight="900" font-family="Arial" text-anchor="middle" fill="#24170c">CASH</text><text x="200" y="213" font-size="15" font-weight="900" font-family="Arial" text-anchor="middle" fill="#24170c">BACK</text>';
  $('wheel').innerHTML=svg;
 }
-function screen(id){for(const n of ['loading','registration','game'])$(n).hidden=n!==id}
+function screen(id){for(const n of ['loading','entry','registration','game'])$(n).hidden=n!==id}
 const norm=v=>v.replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[\s-]/g,'');
 async function api(action){const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action,name:enteredName,phone:enteredPhone}),cache:'no-store',referrerPolicy:'no-referrer'});const data=await res.json();if(!res.ok)throw Error(data.error||'unavailable');return data}
 function updateOdds(data){const r=data.remaining;if(!r||!r.total)return;const pct=k=>(100*r[k]/r.total).toFixed(1)+'%';$('odds').textContent='فرص كل لفة: حظ أوفر '+pct('none')+' · خصم 40 جنيه '+pct('discount40')+' · 10 جيجا '+pct('gb10')+' · 15 جيجا '+pct('gb15')+'؛ كل لفة مستقلة.';}
@@ -149,7 +149,9 @@ $('reg').onsubmit=async e=>{
  updateOdds(data);$('err').textContent='';$('welcome').textContent='أهلاً يا '+name.split(' ')[0]+'، لفة واحدة ليك!';registered=true;screen('game');window.scrollTo({top:0,behavior:'smooth'});
  }catch{$('err').textContent='تعذر التحقق الآن؛ حاول مرة أخرى.'}finally{busy=false;submit.disabled=false}
 };
-async function init(){initWheel();if(!/^[0-9a-f]{64}$/.test(token)){$('loading').textContent='المشاركة غير متاحة. استخدم الرابط الخاص بك عند إتاحته.';return}try{const data=await api('availability');if(data.state!=='available'){$('loading').textContent='المشاركة غير متاحة الآن.';return}for(const id of ['campaignTop','campaignHeader','campaignPrizes','campaignRules'])$(id).hidden=false;screen('registration')}catch{$('loading').textContent='تعذر الاتصال، حدّث الصفحة.'}}
-
+function showEntry(message=''){screen('entry');$('codeError').textContent=message}
+async function verifyInvite(){if(!/^[0-9a-f]{64}$/.test(token)){showEntry('تأكد من الكود الخاص بيك.');return}try{const data=await api('availability');if(data.state!=='available'){showEntry('المشاركة غير متاحة بهذا الكود الآن.');return}for(const id of ['campaignTop','campaignHeader','campaignPrizes','campaignRules'])$(id).hidden=false;screen('registration')}catch{showEntry('تعذر الاتصال؛ حاول مرة أخرى.')}}
+$('codeForm').onsubmit=async e=>{e.preventDefault();token=$('accessCode').value.trim().toLowerCase();const btn=$('codeForm').querySelector('button');btn.disabled=true;try{await verifyInvite()}finally{btn.disabled=false}};
+async function init(){initWheel();if(!token){showEntry();return}await verifyInvite()}
 init();
 </script></body></html>
