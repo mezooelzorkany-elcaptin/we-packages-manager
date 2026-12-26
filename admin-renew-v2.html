@@ -131,6 +131,7 @@ var U='https://pgvbynefhqmyzjtccttl.supabase.co';
 var K='sb_publishable_RMNG3j5xrijQx3HcbfEkbQ_wZkoJGrY';
 var $=function(id){return document.getElementById(id);};
 var params=new URLSearchParams(window.location.search);
+var wheelPrize=null,wheelExpected=null;
 var customerId=params.get('customer_id') || params.get('id') || sessionStorage.getItem('renew_customer_id');
 var customer=null;
 var primaryNumbers=[];
@@ -255,7 +256,14 @@ async function load(){
     $('phone').textContent='📱 '+(customer.phone||'-');
     $('package').textContent='📦 '+(customer.package_name||'-')+' — '+(Number(customer.allocated_gb)||0)+' GB';
     $('currentRenewal').textContent='📅 التجديد الحالي: '+(customer.next_renewal_date||'-');
-    $('amount').value=Math.max(0,Number(customer.last_price||0)-Number(customer.discount_amount||0));
+    var baseAmount=Math.max(0,Number(customer.last_price||0)-Number(customer.discount_amount||0));$('amount').value=baseAmount;
+    if(customer.next_renewal_date==='2027-01-01'){
+     const wr=await db.from('cb_ny27_wheel_results').select('reward').eq('cycle_date',customer.next_renewal_date).eq('customer_id',customer.id).maybeSingle();
+     if(wr.error)throw Error('تعذر التحقق من جائزة العجلة. حدّث الصفحة قبل التجديد.');
+     wheelPrize=wr.data?.reward||null;
+     if(wheelPrize==='discount40'){wheelExpected=Math.max(0,baseAmount-40);$('amount').value=wheelExpected;$('package').textContent+=' · 🎡 خصم يناير 40 جنيه (المستحق '+wheelExpected+' ج.م)';$('notes').value=($('notes').value.trim()+' | جائزة عجلة يناير: خصم 40 جنيه').replace(/^\s*\|\s*/,'');}
+     if(wheelPrize==='gb10'||wheelPrize==='gb15'){const g=wheelPrize==='gb10'?10:15;const base=Number(String(customer.package_name||'').match(/[0-9]+(?:\.[0-9]+)?/)?.[0]||customer.allocated_gb||0);$('package').textContent+=' · 🎡 '+g+' جيجا هدية؛ الإجمالي '+(base+g)+' جيجا (التفعيل يدويًا)';$('notes').value=($('notes').value.trim()+' | جائزة عجلة يناير: '+g+' جيجا هدية عند تفعيل الباقة').replace(/^\s*\|\s*/,'');}
+    }
     var rt=customer.renewal_type||'day_1';
     // The selected renewal type is authoritative; renewal_day may be stale.
     var savedDay=rt==='day_1'?1:rt==='day_16'?16:(Number(customer.renewal_day)||0);
@@ -305,6 +313,13 @@ async function save(){
     // adjusted date, and the save operation must use the date the admin sees.
     var renewalDay=renewalType==='day_1'?1:renewalType==='day_16'?16:(Number($('renewalDay').value)||null);
     if(!(amount>=0)) throw new Error('اكتب مبلغ التجديد');
+    if(customer.next_renewal_date==='2027-01-01'){
+      const fresh=await db.from('cb_ny27_wheel_results').select('reward').eq('cycle_date',customer.next_renewal_date).eq('customer_id',customer.id).maybeSingle();
+      if(fresh.error)throw Error('تعذر التحقق من جائزة العجلة؛ لم يتم الحفظ.');
+      if((fresh.data?.reward||null)!==wheelPrize)throw Error('تغيرت نتيجة العجلة؛ حدّث الصفحة قبل الحفظ.');
+      if(wheelPrize==='discount40'&&amount!==wheelExpected&&!confirm('المستحق بعد خصم العجلة هو '+wheelExpected+' جنيه. هل متأكد من تسجيل '+amount+' جنيه؟'))throw Error('تم إلغاء الحفظ.');
+      if((wheelPrize==='gb10'||wheelPrize==='gb15')&&!confirm('هل تأكدت من إضافة '+(wheelPrize==='gb10'?10:15)+' جيجا هدية للعميل وتنفيذ إجمالي الباقة لدى الشركة؟'))throw Error('تم إلغاء الحفظ حتى تنفيذ الهدية.');
+    }
     if(!next) throw new Error('حدد تاريخ التجديد القادم');
     if(next.length!==10||next.charAt(4)!=='-'||next.charAt(7)!=='-') throw new Error('صيغة تاريخ التجديد غير صحيحة');
     var parsedNext=new Date(next+'T00:00:00');
