@@ -32,10 +32,10 @@ input{background:#111216;border-color:#927139;color:#fff8e8}input::placeholder{c
 <p class="form-note">اكتب رقم الباقة المسجل عند CASH BACK. لكل عميل محاولة واحدة فقط.</p><div class="error" id="err" role="alert"></div><button class="button" type="submit">ادخل عجلة الحظ 🎡</button></form></section>
 <section class="card stage" id="game" hidden><span class="tag" id="attempt">محاولة واحدة مجانية</span><h2 id="headline">حظك النهارده عامل إيه؟</h2><p id="welcome" class="subtle"></p><p id="subtitle">لف العجلة واستنى المؤشر يقف على جائزتك.</p>
 <div class="wheel-wrap"><div class="pointer" id="pointer" aria-hidden="true"></div><div class="wheel-shadow"><svg class="rotor" id="wheel" viewBox="0 0 400 400" role="img" aria-label="عجلة حظ بتسع خانات متساوية، ثلاث حظ أوفر، وخانتان لكل جائزة"></svg></div></div>
-<button id="spin" class="button" type="button">لف العجلة 🎡</button><button class="sound" type="button" id="soundToggle" aria-pressed="true">🔊 صوت اللفة: شغال</button><div class="odds" id="odds" aria-label="الفرص المتبقية"><strong>كل لفة عشوائية من الخانات التسع المتساوية.</strong></div>
+<button id="spin" class="button" type="button">لف العجلة 🎡</button><button class="sound" type="button" id="soundToggle" aria-pressed="true">🔊 صوت اللفة: شغال</button><div class="odds" id="odds" aria-label="الفرص المتبقية"><strong>السحب عشوائي من النتائج المتبقية.</strong></div>
 <div class="result" id="result" role="status" aria-live="polite"><h3>جاهز؟</h3><p>اضغط الزر والنتيجة هتظهر هنا.</p></div><p class="notification" id="notification" aria-live="polite"></p></section>
 <div class="prizes" id="campaignPrizes" hidden aria-label="الجوائز الممكنة"><div class="prize"><span>💰</span><strong>خصم 40 جنيه</strong></div><div class="prize"><span>💎</span><strong>10 جيجا</strong></div><div class="prize"><span>🎁</span><strong>15 جيجا</strong></div><div class="prize"><span>🍀</span><strong>حظ أوفر</strong></div></div>
-<details class="rules" id="campaignRules" hidden><summary>شروط المشاركة</summary><p>العرض مخصص لعملاء تجديد 1 يناير 2027. لكل عميل مؤهل لفة واحدة مجانية. الخانات التسع متساوية في فرص الظهور. كل لفة عشوائية مستقلة، بحد أقصى 90 لفة إجمالًا، بدون حصة محددة لكل جائزة. النتيجة محفوظة ولا يمكن تكرار اللفة.</p><p>الجوائز تُنفذ بعد تأكيد التجديد. لا تُطبق على باقي الشهور. الجوائز مرتبطة برقم الباقة المسجل، وتُنفذ عند التجديد فقط.</p></details>
+<details class="rules" id="campaignRules" hidden><summary>شروط المشاركة</summary><p>العرض مخصص لعملاء تجديد 1 يناير 2027. لكل عميل مؤهل لفة واحدة مجانية. توجد 90 نتيجة: 14 هدية 10 جيجا، و6 هدايا 15 جيجا، و30 خصم 40 جنيه، و40 حظ أوفر. السحب عشوائي من النتائج المتبقية، وتتغير الفرص مع كل لفة. الخانات متساوية في الشكل فقط. النتيجة محفوظة ولا يمكن تكرار اللفة.</p><p>الجوائز تُنفذ بعد تأكيد التجديد. لا تُطبق على باقي الشهور. الجوائز مرتبطة برقم الباقة المسجل، وتُنفذ عند التجديد فقط.</p></details>
 <div class="notice">CASH BACK · كل سنة وإنت طيب!<br></div></main>
 <script>
 const endpoint='https://pgvbynefhqmyzjtccttl.supabase.co/functions/v1/ny27-wheel-play';let token=new URLSearchParams(location.hash.slice(1)).get('invite')||'';
@@ -76,7 +76,7 @@ function initWheel(){
 function screen(id){for(const n of ['loading','entry','registration','game'])$(n).hidden=n!==id}
 const norm=v=>v.replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[\s-]/g,'');
 async function api(action){const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action,name:enteredName,phone:enteredPhone}),cache:'no-store',referrerPolicy:'no-referrer'});const data=await res.json();if(!res.ok)throw Error(data.error||'unavailable');return data}
-function updateOdds(data){const r=data.remaining;if(!r||!r.total)return;const pct=k=>(100*r[k]/r.total).toFixed(1)+'%';$('odds').textContent='فرص كل لفة: حظ أوفر '+pct('none')+' · خصم 40 جنيه '+pct('discount40')+' · 10 جيجا '+pct('gb10')+' · 15 جيجا '+pct('gb15')+'؛ كل لفة مستقلة.';}
+function updateOdds(data){const r=data.remaining;if(!r||!r.total)return;const pct=k=>(100*r[k]/r.total).toFixed(1)+'%';$('odds').textContent='الفرص وقت آخر تحديث: حظ أوفر '+pct('none')+' · خصم 40 جنيه '+pct('discount40')+' · 10 جيجا '+pct('gb10')+' · 15 جيجا '+pct('gb15')+'؛ بتتغير الفرص بعد كل سحب.';}
 function valid(data){return data&&Number.isInteger(data.sector)&&segments.find(s=>s.id===data.sector)?.reward===data.reward}
 function showResult(){
  const display=rewards[result.reward],el=$('result');
@@ -153,5 +153,6 @@ function showEntry(message=''){screen('entry');$('codeError').textContent=messag
 async function verifyInvite(){if(!/^[0-9a-f]{64}$/.test(token)){showEntry('تأكد من الكود الخاص بيك.');return}try{const data=await api('availability');if(data.state!=='available'){showEntry('المشاركة غير متاحة بهذا الكود الآن.');return}for(const id of ['campaignTop','campaignHeader','campaignPrizes','campaignRules'])$(id).hidden=false;screen('registration')}catch{showEntry('تعذر الاتصال؛ حاول مرة أخرى.')}}
 $('codeForm').onsubmit=async e=>{e.preventDefault();token=$('accessCode').value.trim().toLowerCase();const btn=$('codeForm').querySelector('button');btn.disabled=true;try{await verifyInvite()}finally{btn.disabled=false}};
 async function init(){initWheel();if(!token){showEntry();return}await verifyInvite()}
+let refreshingOdds=false;setInterval(async()=>{if(!registered||result||busy||refreshingOdds||document.hidden)return;refreshingOdds=true;try{const d=await api('status');if(!result&&!busy){if(valid(d))reveal(d,false);else if(d.state==='ready')updateOdds(d);else if(d.state==='closed'){$('spin').disabled=true;$('notification').textContent='انتهت المشاركة.'}}}catch{}finally{refreshingOdds=false}},5000);
 init();
 </script></body></html>
