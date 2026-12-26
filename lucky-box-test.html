@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="description" content="اختار صندوقك واكتشف مفاجأة رأس السنة من CASH BACK"><title>صندوق حظك | CASH BACK</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--panel:#17181c;--border:#383129;--text:#f7f3e8;--muted:#bdb7aa;--gold:#f0d27a;--gold2:#b88627;--red:#ffb9c1;--green:#b9f2cd}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 7%,#382911 0%,#100f10 32%,#090a0d 65%);color:var(--text);font:16px/1.55 Arial,Tahoma,sans-serif;padding:16px 16px max(26px,env(safe-area-inset-bottom));overflow-x:hidden}
+button,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.shell{max-width:860px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0 13px}.brand{font-size:21px;font-weight:900;letter-spacing:1.3px;color:var(--gold);direction:ltr;text-shadow:0 2px 12px #b8862766}.preview{border:1px solid #8a702e;background:#282114;color:var(--gold);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:bold}
+.hero{text-align:center;padding:24px 12px 18px;position:relative}.eyebrow{color:#d4b56f;letter-spacing:1px;font-size:14px;font-weight:bold}.hero h1{font-size:clamp(33px,8vw,62px);margin:6px 0;color:#f7de91;text-shadow:0 5px 35px #c9983b55;line-height:1.18}.hero p{font-size:17px;color:var(--muted);max-width:480px;margin:12px auto}.date{display:inline-block;color:#ffdda2;border:1px solid #65502b;background:#1d1a14;border-radius:999px;padding:7px 19px;margin:9px 0 0;font-weight:700}
+.notice{border:1px solid #5a4929;background:#251e12;color:#f0dba9;padding:12px 15px;border-radius:14px;margin:20px 0 8px;text-align:center;font-size:14px}
+.stage{border:1px solid #594422;background:linear-gradient(165deg,#181713,#101114 75%);border-radius:26px;padding:20px clamp(10px,3.5vw,30px);box-shadow:0 24px 60px #0007, inset 0 1px 0 #d5a4412b;position:relative;overflow:hidden;text-align:center}.stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 35%,#b8862717,transparent 64%)}.tag{display:inline-flex;padding:6px 13px;border-radius:999px;border:1px solid #6b5228;color:var(--gold);background:#292318;font-size:13px}.stage h2{font-size:clamp(20px,5vw,29px);margin:10px 0 3px}.stage p{margin:0 auto;color:var(--muted);max-width:490px}
+.boxgrid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2vw,20px);padding:30px 0 15px;align-items:stretch}
+.box{appearance:none;border:1px solid #71582d;border-radius:19px;background:linear-gradient(160deg,#242015,#15161a 64%);color:var(--text);padding:18px 5px 12px;overflow:hidden;min-width:0;position:relative;transition:transform .25s,background .25s,border .25s;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;box-shadow:0 12px 24px #0005}
+.box:not(:disabled):hover{transform:translateY(-5px);border-color:#efc55d;background:linear-gradient(160deg,#392b13,#15161a 70%)}.box:disabled:not(.selected){opacity:.48}
+.gift{width:clamp(67px,17vw,125px);height:clamp(78px,20vw,142px);position:relative;margin:3px 0 14px;filter:drop-shadow(0 7px 14px #b8862733)}
+.gift .body{position:absolute;bottom:0;left:8%;right:8%;height:66%;border-radius:5px 5px 11px 11px;background:linear-gradient(125deg,#f5d888 0%,#ae771c 28%,#dcb85a 48%,#8a5c12 85%);border:1px solid #fff1ab66;box-shadow:inset 0 -10px 18px #4c2c1733}
+.gift .lid{position:absolute;left:2%;right:2%;height:24%;bottom:55%;border-radius:5px;background:linear-gradient(145deg,#ffe7a4,#c18b27 58%,#80580e);border:1px solid #efd17a;box-shadow:0 4px 8px #0005;z-index:3;transition:transform .45s cubic-bezier(.2,.7,.3,1)}.gift .ribbon{position:absolute;left:42%;width:16%;height:100%;background:linear-gradient(90deg,#4b3412,#fce9ad,#aa6b18);z-index:4;box-shadow:0 0 7px #0008}
+.gift .bow{position:absolute;bottom:77%;left:50%;width:43%;height:24%;transform-origin:0 100%;border:5px solid #f5cc64;border-radius:80% 55% 70% 30%;transform:rotate(-22deg);z-index:5;box-shadow:0 1px 5px #d5a44188,inset 0 0 5px #d5a44177}.gift .bow.left{left:auto;right:50%;transform-origin:100% 100%;transform:rotate(22deg);border-radius:55% 80% 30% 70%}
+.gift .question{position:absolute;z-index:6;left:50%;bottom:17%;transform:translateX(-50%);font-size:clamp(28px,7vw,54px);font-weight:900;color:#25170a;text-shadow:0 2px 0 #ffde8b88}
+.box.selected{border-color:#efc55d;background:linear-gradient(160deg,#392b13,#161916);box-shadow:0 0 28px #e9b84255;transform:translateY(-3px)}.box.selected .lid{transform:translateY(-27px) rotate(-10deg)}.box.selected .bow{opacity:0}.box.selected .question{color:#fff3c4;transform:translateX(-50%) scale(1.07);text-shadow:0 0 15px #fff}
+.box b{color:var(--gold);font-size:15px;margin:0 0 2px;line-height:1.3}.box small{color:#bdb7aa;font-size:12px}
+.result{min-height:113px;border-radius:18px;border:1px dashed #6b5228;background:#17181c;padding:16px 12px;display:grid;place-content:center;margin-top:7px;position:relative}.result h3{margin:0;color:#f0d27a;font-size:22px}.result p{margin:5px 0 0}.result.win{border:1px solid #967638;background:radial-gradient(ellipse at top,#332614,#1b1d18);box-shadow:0 0 28px #b886272a}.result.win h3{font-size:clamp(24px,6vw,38px);color:#f9df8c}.result.lose{border-style:solid;background:#202126;border-color:#45403a}
+.prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0}.prize{padding:14px 7px;border:1px solid #37332b;background:#17181c;border-radius:15px;text-align:center}.prize .ico{font-size:24px}.prize strong{display:block;color:#f4d17a;font-size:15px;margin-top:5px}.prize span{font-size:12px;color:var(--muted)}
+details{border:1px solid #34302a;background:#17181c;border-radius:16px;margin-top:14px;padding:12px 15px}summary{cursor:pointer;color:#f0d27a;font-weight:bold;list-style-position:inside}.rules p{color:var(--muted);font-size:14px;margin:8px 0}
+.admin{background:#17181c;border:1px solid #34302a;border-radius:18px;padding:16px;margin-top:18px}.admin h2{font-size:19px;margin:0;color:var(--gold)}.admin p{font-size:14px;color:var(--muted);margin:5px 0 12px}.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.count{background:#202126;border:1px solid #38352f;border-radius:12px;padding:11px 5px;text-align:center}.count strong{font-size:24px;color:#f0d27a;display:block;line-height:1.2}.count span{font-size:12px;color:var(--muted)}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.gold,.secondary{border-radius:13px;padding:11px 14px;min-height:45px;font-weight:800;border:1px solid #b88627}.gold{background:linear-gradient(135deg,#f0d27a,#b88627);color:#17130a}.secondary{background:#292318;color:#f0d27a}.gold:disabled{opacity:.5}#ticket{flex:1;min-width:130px;background:#101115;color:#f7f3e8;border:1px solid #45403a;border-radius:13px;padding:10px}.foot{margin:17px 0;text-align:center;color:#b4b0a5;font-size:12px}.spark{position:fixed;z-index:9;width:8px;height:12px;pointer-events:none;border-radius:2px;background:var(--gold);animation:fall 1.5s ease-out forwards}@keyframes fall{0%{transform:translate(0,-40px) rotate(0);opacity:1}100%{transform:translate(var(--drift),76vh) rotate(400deg);opacity:0}}@media(min-width:730px){.box{min-height:240px}.boxgrid{padding:36px 0 20px}}@media(max-width:395px){body{padding-inline:9px}.stage{padding-inline:8px}.box{padding-inline:2px;min-height:145px}.box small{font-size:11px}.prize strong{font-size:14px}.hero{padding-top:16px}.hero p{font-size:16px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}.register{text-align:right;margin:12px 0 16px}.register h2{margin:8px 0 4px;color:var(--gold);font-size:25px}.register p{margin:0 0 15px}.field{display:grid;gap:6px;margin:12px 0}.field label{color:#f0d27a;font-weight:bold}.field input{width:100%;min-height:50px;border:1px solid #776033;border-radius:12px;background:#101115;color:#fbf2dd;padding:12px 14px;font:inherit}.field input:focus{outline:2px solid #edca70;outline-offset:2px}.field input::placeholder{color:#b0a99b}.register .gold{width:100%;margin-top:8px}.sample{color:var(--gold);background:#292318;border:1px solid #6c5527;padding:8px 12px;border-radius:10px;margin:4px 0;font-size:14px}.error{min-height:22px;color:#ffb9c1;font-size:14px;margin:8px 0}.customer-name{color:var(--gold);font-size:15px;margin:9px 0 0}.notification{margin-top:10px;font-size:12px;color:#bdb7aa}.form-hint{color:#c5ba9f!important;font-size:14px}.screen-state{padding:22px;text-align:center;color:var(--gold)}.hero{padding-bottom:12px}.token-gate .hero,.token-gate .prizes,.token-gate .rules{display:none!important}.test-only-note{padding:10px 12px;background:#251e12;border:1px solid #5a4929;border-radius:12px;color:#f0dba9;font-size:14px;text-align:center;margin:8px 0 12px}.token-gate .test-only-note{display:none!important}</style></head>
+<body class="token-gate"><main class="shell">
+<div class="top"><div class="brand">CASH BACK</div><span class="preview">نسخة اختبار فقط</span></div>
+<header class="hero"><div class="eyebrow">مفاجأة رأس السنة</div><h1>صندوق حظّك</h1><p>ثلاث صناديق مقفولة… اختار واحد واكتشف مفاجأتك!</p><span class="date">1 يناير 2027</span></header>
+
+<div class="test-only-note">دي تجربة للعبة فقط. مفيش جائزة حقيقية أو تغيير في باقتك.</div><div id="loading" class="stage screen-state" role="status">بنجهز اللعبة…</div>
+<section class="stage register" id="registration" hidden aria-label="تسجيل العميل">
+<span class="tag">الخطوة الأولى</span><h2>سجّل بياناتك</h2><p>اكتب اسمك ورقم الباقة قبل ما تختار صندوقك.</p>
+<form id="registrationForm">
+<div class="field"><label for="customerName">الاسم</label><input id="customerName" name="name" type="text" maxlength="70" autocomplete="off" placeholder="الاسم بالكامل" required></div>
+<div class="field"><label for="packageNumber">رقم الباقة</label><input id="packageNumber" name="number" type="tel" inputmode="numeric" dir="ltr" maxlength="16" autocomplete="off" placeholder="01xxxxxxxxx" required></div>
+<p class="form-hint">دي تجربة غير فعلية، استخدم الاسم والرقم التجريبيين فقط.</p><button class="sample" id="fillTest" type="button">تعبئة بيانات الاختبار</button><div class="error" id="formError" role="alert"></div>
+<button class="gold" type="submit">ابدأ اللعبة 🎁</button></form></section>
+<section id="game" class="stage" aria-label="لعبة الصناديق" hidden><span class="tag" id="attempt">محاولة واحدة مجانية</span><h2 id="stageTitle">اختار الصندوق اللي قلبك يقولك عليه</h2><p id="stageText">اضغط على أي صندوق واستنى المفاجأة.</p>
+<p class="customer-name" id="greeting"></p><div class="boxgrid" id="boxes"></div><div id="result" class="result" role="status" aria-live="polite"><h3>جاهز؟</h3><p>مستني اختيارك…</p></div><p class="notification" id="notification" aria-live="polite"></p></section>
+<div class="prizes" aria-label="الجوائز"><div class="prize"><div class="ico">💎</div><strong>10 جيجا هدية</strong><span>زيادة على باقتك</span></div><div class="prize"><div class="ico">💰</div><strong>خصم 40 جنيه</strong><span>على التجديد</span></div><div class="prize"><div class="ico">🍀</div><strong>حظ أوفر</strong><span>المرة الجاية</span></div></div>
+<details class="rules"><summary>قواعد اللعبة</summary><p>المشاركة مجانية لعملاء تجديد يوم 1 يناير. لكل عميل محاولة واحدة. اختار صندوقًا واحدًا، والنتيجة عشوائية من الجوائز المتبقية. لا يمكن تغيير الصندوق بعد فتحه.</p></details>
+<footer class="foot">CASH BACK · تجربة فقط، لا توجد جوائز فعلية أو تغيير للباقات.</footer></main>
+<script>
+const endpoint='https://pgvbynefhqmyzjtccttl.supabase.co/functions/v1/ny27-preview-notify';
+const labels={gb10:{title:'مبروك! +10 جيجا',icon:'💎',detail:'كسبت 10 جيجا هدية فوق باقتك.'},discount40:{title:'مبروك! خصم 40 جنيه',icon:'💰',detail:'كسبت خصم 40 جنيه على تجديد باقتك.'},none:{title:'حظ أوفر المرة الجاية',icon:'🍀',detail:'كل سنة وإنت طيب! شكرًا إنك شاركت مع CASH BACK.'}};
+const $=id=>document.getElementById(id);
+const token=new URLSearchParams(location.hash.slice(1)).get('test')||'';
+const fixture={name:'عميل تجريبي',number:'01000000000'};
+let busy=false, result=null, registered=false, statusTimer;
+const norm=v=>v.replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[\s-]/g,'');
+function screen(id){for(const s of ['loading','registration','game'])$(s).hidden=s!==id}
+async function api(action,box){
+ const p={token,action};if(box)p.box=box;
+ const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),cache:'no-store',referrerPolicy:'no-referrer'});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||'unavailable');
+ return data
+}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<24;i++){let el=document.createElement('i');el.className='spark';el.style.left=(18+Math.random()*64)+'vw';el.style.top='12vh';el.style.setProperty('--drift',(Math.random()*280-140)+'px');el.style.background=i%2?'#f8de90':'#b88627';el.style.animationDelay=(Math.random()*0.25)+'s';document.body.append(el);setTimeout(()=>el.remove(),1800)}}
+function render(){
+ $('boxes').innerHTML='';
+ for(let b=1;b<=3;b++){
+ const btn=document.createElement('button');btn.className='box'+(result?.box===b?' selected':'');btn.type='button';btn.setAttribute('aria-label','افتح الصندوق '+b);btn.disabled=Boolean(result)||busy;
+ btn.innerHTML='<div class="gift" aria-hidden="true"><div class="body"><i class="ribbon"></i></div><div class="lid"><i class="ribbon"></i></div><i class="bow left"></i><i class="bow"></i><span class="question">'+(result?.box===b?labels[result.reward].icon:'؟')+'</span></div><b>صندوق '+b+'</b><small>'+(result?.box===b?'تم فتحه':result?'مغلق':'اضغط للفتح')+'</small>';btn.onclick=()=>openBox(b);$('boxes').append(btn)
+ }
+ $('greeting').textContent='أهلاً بيك، '+fixture.name;
+ $('attempt').textContent=result?'تم استخدام المحاولة':'محاولة واحدة مجانية';
+ $('stageTitle').textContent=result?'دي نتيجة صندوقك!':'اختار الصندوق اللي قلبك يقولك عليه';
+ $('stageText').textContent=result?'نتيجتك محفوظة حتى لو عملت تحديث للصفحة.':busy?'لحظة، بنفتح صندوقك…':'اضغط على أي صندوق واستنى المفاجأة.';
+ const el=$('result');el.className='result'+(result?(result.reward==='none'?' lose':' win'):'');el.innerHTML=result?'<h3>'+labels[result.reward].title+'</h3><p>'+labels[result.reward].detail+'</p>':'<h3>جاهز؟</h3><p>مستني اختيارك…</p>';
+ const msgs={sent:'✓ تم إرسال إشعار النتيجة التجريبي إلى تليجرام الإدارة.',failed:'تعذر إرسال إشعار الاختبار، لكن النتيجة محفوظة.',sending:'يتم إرسال إشعار الاختبار…',uncertain:'النتيجة محفوظة، وتعذر تأكيد وصول الإشعار.'};
+ $('notification').textContent=result?(msgs[result.notification_status]||''):'';
+}
+function refreshNotification(){
+ clearInterval(statusTimer);let tries=0;
+ statusTimer=setInterval(async()=>{if(++tries>10){clearInterval(statusTimer);return}try{const r=await api('status');if(r.reward){result=r;render()}if(r.notification_status!=='sending')clearInterval(statusTimer)}catch{}},2000)
+}
+async function openBox(box){
+ if(busy||result||!registered)return;busy=true;render();
+ try{const data=await api('claim',box);if(!labels[data.reward])throw new Error('unavailable');result=data;if(result.reward!=='none')confetti();if(result.notification_status==='sending')refreshNotification()}
+ catch{try{const data=await api('status');if(data.reward){result=data;if(data.notification_status==='sending')refreshNotification()}}catch{}if(!result)$('notification').textContent='تعذر الاتصال. حاول مرة أخرى.'}
+ finally{busy=false;render();if(!result)$('notification').textContent='تعذر الاتصال. حاول مرة أخرى.';}
+}
+$('fillTest').onclick=()=>{$('customerName').value=fixture.name;$('packageNumber').value=fixture.number;$('formError').textContent=''};
+$('registrationForm').onsubmit=e=>{
+ e.preventDefault();const name=$('customerName').value.trim().replace(/\s+/g,' '),number=norm($('packageNumber').value);
+ if(name!==fixture.name||number!==fixture.number){$('formError').textContent='استخدم الاسم والرقم التجريبيين فقط. اضغط تعبئة بيانات الاختبار.';return}
+ $('formError').textContent='';registered=true;screen('game');render();window.scrollTo({top:0,behavior:'smooth'})
+};
+async function init(){
+ if(!/^[0-9a-f]{64}$/.test(token)){$('loading').textContent='افتح رابط الاختبار المخصص المرسل لك.';return}
+ try{const data=await api('status');document.body.classList.remove('token-gate');if(data.reward){result=data;registered=true;screen('game');render();if(data.notification_status==='sending')refreshNotification()}else screen('registration')}
+ catch(e){$('loading').textContent=e.message==='invalid_or_expired'?'رابط التجربة انتهى أو غير صالح.':'تعذر الاتصال. حدّث الصفحة للمحاولة مرة أخرى.'}
+}
+init();
+</script></body></html>
