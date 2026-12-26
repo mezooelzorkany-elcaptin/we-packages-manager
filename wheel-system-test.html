@@ -9,8 +9,21 @@ label{display:block;color:var(--gold);font-weight:bold;margin:12px 0 5px;text-al
 .stage{padding:16px 13px 15px;overflow:hidden}.wheel-wrap{width:min(100%,350px);margin:17px auto 8px;position:relative;padding:8px 3px 3px;isolation:isolate}.wheel-shadow{border-radius:50%;filter:drop-shadow(0 13px 17px #0009) drop-shadow(0 0 22px #ca9c2b36)}.rotor{display:block;width:100%;height:auto;transform:rotate(0deg);transition:none;will-change:transform}.pointer{position:absolute;z-index:4;top:-4px;left:50%;transform:translateX(-50%);width:36px;height:44px;transform-origin:50% 6%;will-change:transform;filter:drop-shadow(0 4px 3px #000a)}.pointer:before{content:"";position:absolute;inset:0;clip-path:polygon(6% 0,94% 0,100% 20%,50% 100%,0 20%);background:linear-gradient(110deg,#9b6a17,#ffe6a0 50%,#c48d2a 90%)}.pointer:after{content:"";position:absolute;top:3px;left:10px;width:16px;height:4px;border-radius:5px;background:#fff2b4}
 .sound{background:#211d15;color:#e9c976;border:1px solid #65512e;border-radius:999px;padding:6px 11px;margin:9px 0 0;font:inherit;font-size:12px}.odds{font-size:12px;line-height:1.65;color:#c8c0b1;margin:10px 0 0}.odds strong{font-size:13px;color:#f0ce7e;display:block}.result{min-height:91px;margin:11px 0 0;padding:12px;border-radius:15px;background:#18191d;border:1px dashed #69552d;display:grid;place-content:center}.result h3{color:var(--gold);font-size:22px;margin:0}.result p{margin:3px 0;font-size:14px}.result.win{border:1px solid #b08b42;background:radial-gradient(ellipse at top,#382914,#191a17)}.result.win h3{font-size:27px;color:#ffe399}.result.lose{border-color:#48443c;background:#222227}
 .prizes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:13px 0}.prize{padding:10px 3px;border:1px solid #3b3326;border-radius:12px;background:#17181c;text-align:center;font-size:12px;color:var(--muted)}.prize strong{color:var(--light);font-size:13px;display:block;margin-top:3px}.prize span{font-size:21px}.rules{background:#17181c;border:1px solid #373129;border-radius:13px;padding:12px 14px;margin-top:9px;text-align:right}.rules summary{color:var(--gold);font-size:15px;font-weight:bold;cursor:pointer}.rules p{color:var(--muted);font-size:14px}.notice{text-align:center;color:#c2b8a5;font-size:12px;margin-top:16px}.notification{color:#c6b99e!important;font-size:12px;text-align:center}.spark{position:fixed;z-index:9;width:7px;height:10px;background:#e8c36c;pointer-events:none;border-radius:2px;animation:fall 1.5s ease-out forwards}@keyframes fall{from{transform:translate(0,-40px) rotate(0);opacity:1}to{transform:translate(var(--drift),76vh) rotate(400deg);opacity:0}}@media(max-width:390px){body{padding-inline:8px}.stage{padding-inline:8px}.prize strong{font-size:12px}.prize span{font-size:19px}}@media(prefers-reduced-motion:reduce){.rotor{transition:none!important}.spark{animation:none!important}}
+
+/* CASH BACK brand: same charcoal/gold identity as the main site. */
+:root{--gold:#efc65d;--light:#fff0bc;--text:#f9f4e8;--muted:#d4cbb9;--panel:#17181c}
+body{background:radial-gradient(ellipse at 50% 0%,#3b2b11 0,#18140e 24%,#0b0c0f 62%);color:var(--text)}
+.top{gap:8px;padding:2px 0 5px}.brand{display:flex;align-items:center;min-width:0}.brand-logo{display:block;width:clamp(132px,47vw,210px);height:clamp(78px,27vw,118px);object-fit:contain;object-position:right center;filter:drop-shadow(0 4px 11px #000a)}.badge{flex-shrink:0;color:#f1d178;background:#201a12;border-color:#8f7032;letter-spacing:.4px;font-size:10px}
+header{padding:3px 0 10px}header small{color:#e7c87b}header h1{color:#ffecaf}header p{color:#d4cbb9}
+.card{border-color:#725828;background:linear-gradient(150deg,#211a11 0,#17181c 70%)}.card h2{color:#fff0bc}.card p{color:#d4cbb9}label{color:#f1d178}
+input{background:#111216;border-color:#927139;color:#fff8e8}input::placeholder{color:#aa9c86}input:focus{border-color:#f7d778;box-shadow:0 0 0 2px #f7d77837}
+.button{border-color:#f6d779;background:linear-gradient(135deg,#ffe7a3,#e9bc52 52%,#bd8b28);color:#19130a}.tag,.sound{background:#242017;color:#ffdf8d;border-color:#82642e}
+.prize{background:#17181c;border-color:#695028;color:#d4cbb9}.prize strong{color:#fff0bc}.odds{color:#d4cbb9}.result{background:#17181c;border-color:#92713a}.result h3,.result.win h3{color:#ffdf8d}.result.lose{background:#23252b;border-color:#777067}
+.rules{background:#17181c;border-color:#68512b}.rules summary{color:#f1d178}.rules p,.notice{color:#d4cbb9}
+@media(max-width:390px){.brand-logo{width:clamp(130px,46vw,180px);height:88px}.badge{font-size:9px;padding:5px 7px}}
+
 </style></head><body><main>
-<div class="top" hidden id="campaignTop"><div class="brand">CASH BACK</div><div class="badge">HAPPY NEW YEAR 2027</div></div>
+<div class="top" hidden id="campaignTop"><div class="brand"><img class="brand-logo" src="logo.png" alt="CASH BACK باقات" width="210" height="118"></div><div class="badge">HAPPY NEW YEAR 2027</div></div>
 <header hidden id="campaignHeader"><small>مفاجأة رأس السنة من CASH BACK</small><h1>عجلة الحظ</h1><p>لف العجلة واكتشف مفاجأتك!</p><span class="date">تجديد 1 يناير 2027</span></header>
 <div class="card" id="loading" role="status">بنجهز العجلة…</div><div class="preview-strip" hidden id="systemTestBanner">🧪 تجربة كاملة مع بيانات وهمية فقط. لا توجد جوائز أو تجديدات حقيقية.</div>
 <section id="registration" class="card" hidden><div class="entry-title"><span class="tag">خطوة 1 من 2</span><h2>أهلاً بيك!</h2><p class="entry-sub">سجّل بيانات باقتك عشان تبدأ اللفة.</p></div><form id="reg">
@@ -28,15 +41,15 @@ label{display:block;color:var(--gold);font-weight:bold;margin:12px 0 5px;text-al
 const endpoint='https://pgvbynefhqmyzjtccttl.supabase.co/functions/v1/ny27-system-trial',token=new URLSearchParams(location.hash.slice(1)).get('invite')||'';
 let enteredName='',enteredPhone='';
 const segments=[
-{id:0,reward:'none',n:11,lines:['حظ','أوفر'],color:'#24252b',ink:'#f0e3c4'},
-{id:1,reward:'discount40',n:15,lines:['خصم','40 جنيه'],color:'#ac7e2c',ink:'#17130a'},
-{id:3,reward:'gb10',n:4,lines:['10','جيجا'],color:'#cfab55',ink:'#17130a'},
-{id:2,reward:'none',n:11,lines:['حظ','أوفر'],color:'#24252b',ink:'#f0e3c4'},
-{id:6,reward:'gb15',n:2,lines:['15','جيجا'],color:'#fff0aa',ink:'#19130a'},
-{id:5,reward:'discount40',n:15,lines:['خصم','40 جنيه'],color:'#ac7e2c',ink:'#17130a'},
-{id:4,reward:'none',n:10,lines:['حظ','أوفر'],color:'#24252b',ink:'#f0e3c4'},
-{id:7,reward:'gb10',n:4,lines:['10','جيجا'],color:'#cfab55',ink:'#17130a'},
-{id:8,reward:'gb15',n:2,lines:['15','جيجا'],color:'#fff0aa',ink:'#19130a'}
+{id:0,reward:'none',n:11,lines:['حظ','أوفر'],color:'#24252b',ink:'#fff1cc'},
+{id:1,reward:'discount40',n:15,lines:['خصم','40 جنيه'],color:'#80591e',ink:'#fff2ca'},
+{id:3,reward:'gb10',n:4,lines:['10','جيجا'],color:'#d4a84b',ink:'#181308'},
+{id:2,reward:'none',n:11,lines:['حظ','أوفر'],color:'#24252b',ink:'#fff1cc'},
+{id:6,reward:'gb15',n:2,lines:['15','جيجا'],color:'#ffe4a0',ink:'#19130a'},
+{id:5,reward:'discount40',n:15,lines:['خصم','40 جنيه'],color:'#80591e',ink:'#fff2ca'},
+{id:4,reward:'none',n:10,lines:['حظ','أوفر'],color:'#24252b',ink:'#fff1cc'},
+{id:7,reward:'gb10',n:4,lines:['10','جيجا'],color:'#d4a84b',ink:'#181308'},
+{id:8,reward:'gb15',n:2,lines:['15','جيجا'],color:'#ffe4a0',ink:'#19130a'}
 ];
 const rewards={gb10:{title:'مبروك! +10 جيجا',detail:'كسبت 10 جيجا هدية فوق باقتك.'},gb15:{title:'مبروك! +15 جيجا',detail:'كسبت 15 جيجا هدية فوق باقتك.'},discount40:{title:'مبروك! خصم 40 جنيه',detail:'كسبت خصم 40 جنيه على تجديد باقتك.'},none:{title:'حظ أوفر المرة الجاية',detail:'كل سنة وإنت طيب! شكرًا لمشاركتك.'}};
 const $=id=>document.getElementById(id);
@@ -48,7 +61,7 @@ function initWheel(){
  let start=0,svg='<defs><radialGradient id="rim"><stop offset="0%" stop-color="#3a2a12"/><stop offset="82%" stop-color="#a57829"/><stop offset="100%" stop-color="#f7df91"/></radialGradient><radialGradient id="hub"><stop offset="0%" stop-color="#f7df91"/><stop offset="100%" stop-color="#a87925"/></radialGradient><radialGradient id="peg" cx="34%" cy="28%" r="75%"><stop offset="0%" stop-color="#fff6cf"/><stop offset="36%" stop-color="#e7c67e"/><stop offset="75%" stop-color="#a77726"/><stop offset="100%" stop-color="#5b3b13"/></radialGradient></defs><circle cx="200" cy="200" r="196" fill="#0b0b0d" stroke="#f6d784" stroke-width="2"/><circle cx="200" cy="200" r="188" fill="url(#rim)"/>';
  for(const [i,s] of segments.entries()){
   const end=start+360/segments.length,mid=(start+end)/2; s.mid=mid;const a=point(start,174),b=point(end,174),p=point(mid,128);
-  svg+='<path d="M200 200 L'+a.join(' ')+' A174 174 0 0 1 '+b.join(' ')+' Z" fill="'+s.color+'" stroke="#e4c16e" stroke-width="1.3"/>';
+  svg+='<path d="M200 200 L'+a.join(' ')+' A174 174 0 0 1 '+b.join(' ')+' Z" fill="'+s.color+'" stroke="#f4d178" stroke-width="1.8"/>';
   const flip=mid>90&&mid<270?mid-180:mid;
   svg+='<g transform="translate('+p.join(' ')+') rotate('+flip+')"><text y="-4" x="0" text-anchor="middle" font-family="Arial,Tahoma" font-weight="900" font-size="19" fill="'+s.ink+'">'+s.lines[0]+'</text><text y="16" x="0" text-anchor="middle" font-family="Arial,Tahoma" font-weight="800" font-size="17" fill="'+s.ink+'">'+s.lines[1]+'</text></g>';
   start=end
