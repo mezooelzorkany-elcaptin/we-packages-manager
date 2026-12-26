@@ -12,7 +12,7 @@
 
 <title>العملاء | CASH BACK</title>
 
-<script src="theme.js?v=20261226-renewal-center-nav"></script>
+<script src="theme.js?v=20261226-no-new-orders"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -6800,32 +6800,7 @@ checkSession();
 
 
 
-<script>
-/* Hide the exact dashboard card for new requests, even when rendered asynchronously. */
-(function(){
-  function removeNewRequestsTile(){
-    document.querySelectorAll('body *').forEach(function(el){
-      if(el.children.length > 2) return;
-      var label=(el.innerText || el.textContent || '').replace(/\s+/g,' ').trim();
-      if(label !== 'طلبات جديدة' && label !== 'طلبات جديده') return;
-      var tile=el;
-      for(var depth=0; depth<5 && tile.parentElement && tile.parentElement!==document.body; depth++){
-        var parent=tile.parentElement;
-        if(parent.children.length <= 6 && parent.getBoundingClientRect().height < 320) tile=parent;
-        else break;
-      }
-      tile.style.setProperty('display','none','important');
-      tile.setAttribute('aria-hidden','true');
-    });
-  }
-  removeNewRequestsTile();
-  new MutationObserver(removeNewRequestsTile).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
-  window.addEventListener('load',removeNewRequestsTile);
-  setTimeout(removeNewRequestsTile,300);
-  setTimeout(removeNewRequestsTile,1000);
-  setTimeout(removeNewRequestsTile,2500);
-})();
-</script>
+<style id="hide-retired-new-orders-stat">#cbNewOrdersStat{display:none!important}</style>
 
 </body>
 
