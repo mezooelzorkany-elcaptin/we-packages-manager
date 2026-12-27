@@ -261,7 +261,7 @@ async function load(){
      const wr=await db.from('cb_ny27_wheel_results').select('reward').eq('cycle_date',customer.next_renewal_date).eq('customer_id',customer.id).maybeSingle();
      if(wr.error)throw Error('تعذر التحقق من جائزة العجلة. حدّث الصفحة قبل التجديد.');
      wheelPrize=wr.data?.reward||null;
-     if(wheelPrize==='discount40'){wheelExpected=Math.max(0,baseAmount-40);$('amount').value=wheelExpected;$('package').textContent+=' · 🎡 خصم يناير 40 جنيه (المستحق '+wheelExpected+' ج.م)';$('notes').value=($('notes').value.trim()+' | جائزة عجلة يناير: خصم 40 جنيه').replace(/^\s*\|\s*/,'');}
+     if(wheelPrize==='discount40'){wheelExpected=Math.max(0,baseAmount-30);$('amount').value=wheelExpected;$('package').textContent+=' · 🎡 خصم يناير 30 جنيه (المستحق '+wheelExpected+' ج.م)';$('notes').value=($('notes').value.trim()+' | جائزة عجلة يناير: خصم 30 جنيه').replace(/^\s*\|\s*/,'');}
      if(wheelPrize==='gb10'||wheelPrize==='gb15'){const g=wheelPrize==='gb10'?10:15;const base=Number(String(customer.package_name||'').match(/[0-9]+(?:\.[0-9]+)?/)?.[0]||customer.allocated_gb||0);$('package').textContent+=' · 🎡 '+g+' جيجا هدية؛ الإجمالي '+(base+g)+' جيجا (التفعيل يدويًا)';$('notes').value=($('notes').value.trim()+' | جائزة عجلة يناير: '+g+' جيجا هدية عند تفعيل الباقة').replace(/^\s*\|\s*/,'');}
     }
     var rt=customer.renewal_type||'day_1';
