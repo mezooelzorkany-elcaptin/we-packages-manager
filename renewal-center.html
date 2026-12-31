@@ -50,7 +50,7 @@ html body .wrap .tab:focus-visible,html body .wrap .btn:focus-visible,html body 
 <nav class="center-tabs"><button class="tab active" data-view="renew">إدارة التجديد</button><button class="tab" data-view="allocate">التوزيع الذكي</button><button class="tab center-hide" id="financeTab" data-view="finance">حساب الأرباح</button></nav>
 <section id="content" style="margin-top:14px"><div class="loading">⏳ جاري تحميل البيانات...</div></section>
 </main>
-<div id="paymentModal" class="center-modal" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="paymentTitle"><button id="closePayment" class="btn secondary" type="button" style="float:left;padding:6px 12px" aria-label="إلغاء">✕</button><h2 id="paymentTitle">تأكيد التجديد</h2><p id="paymentCustomer" class="hint"></p><p id="paymentPrize" class="hint center-gold" hidden></p><div id="paymentFollowFields" hidden><label for="paymentState">حالة الدفع</label><select id="paymentState" class="center-select"><option value="">اختار حالة الدفع</option><option value="paid">✅ العميل دفع</option><option value="unpaid">لم يدفع / آجل</option></select><div id="paymentMethodWrap" hidden><label for="paymentMethod">طريقة الدفع</label><select id="paymentMethod" class="center-select"><option value="">اختار طريقة الدفع</option><option>الدفع النقدي</option><option>InstaPay</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>محفظة إلكترونية</option></select></div></div><p class="hint" id="paymentHint"></p><p class="center-error" id="paymentError" role="alert"></p><div id="quickConfirmActions" class="actions"><button id="confirmPaid" class="btn primary" type="button">تأكيد بالدفع</button><button id="confirmUnpaid" class="btn secondary" type="button">تأكيد بدون دفع</button></div><div id="missingPrimaryActions" class="actions" hidden><a id="openFullRenewal" class="btn primary center-link" href="admin-renew-v2.html">اختيار الرقم الأساسي وإكمال التجديد</a></div><div id="followPaymentActions" class="actions" hidden><button id="savePayment" class="btn primary" type="button">حفظ المتابعة</button></div></div></div>
+<div id="paymentModal" class="center-modal" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="paymentTitle"><button id="closePayment" class="btn secondary" type="button" style="float:left;padding:6px 12px" aria-label="إلغاء">✕</button><h2 id="paymentTitle">تأكيد التجديد</h2><p id="paymentCustomer" class="hint"></p><p id="paymentPrize" class="hint center-gold" hidden></p><div id="paymentFollowFields" hidden><label for="paymentState">حالة الدفع</label><select id="paymentState" class="center-select"><option value="">اختار حالة الدفع</option><option value="paid">✅ العميل دفع</option><option value="unpaid">لم يدفع / آجل</option></select><div id="paymentMethodWrap" hidden><label for="paymentMethod">طريقة الدفع</label><select id="paymentMethod" class="center-select"><option value="">اختار طريقة الدفع</option><option>الدفع النقدي</option><option>InstaPay</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>محفظة إلكترونية</option></select></div></div><p class="hint" id="paymentHint"></p><p class="center-error" id="paymentError" role="alert"></p><div id="quickConfirmActions" class="actions"><button id="confirmPaid" class="btn primary" type="button">تأكيد بالدفع</button><button id="confirmUnpaid" class="btn secondary" type="button">تأكيد بدون دفع</button></div><div id="followPaymentActions" class="actions" hidden><button id="savePayment" class="btn primary" type="button">حفظ المتابعة</button></div></div></div>
 <script>
 
 const U='https://pgvbynefhqmyzjtccttl.supabase.co',K='sb_publishable_RMNG3j5xrijQx3HcbfEkbQ_wZkoJGrY';
@@ -145,13 +145,9 @@ async function openPayment(c,mode){
  $('paymentTitle').textContent=mode==='activate'?'تأكيد التجديد':'تسجيل متابعة الدفع';
  $('paymentCustomer').textContent=c.subscriber_name+' · '+c.phone+' · '+c.package_name;
  $('paymentPrize').hidden=true;$('paymentFollowFields').hidden=true;
- $('quickConfirmActions').hidden=true;$('followPaymentActions').hidden=true;$('missingPrimaryActions').hidden=true;
+ $('quickConfirmActions').hidden=true;$('followPaymentActions').hidden=true;
  $('paymentError').textContent='';$('paymentHint').textContent='';$('paymentModal').hidden=false;
  if(c.next_renewal_date!==key){$('paymentError').textContent='موعد العميل مختلف عن الدورة المختارة؛ اقفل النافذة واضغط تحديث.';return}
- if(mode==='activate'&&!digits(c.primary_number)){
-  $('paymentHint').textContent='العميل لسه مش مربوط برقم أساسي. اختار الرقم اللي فعلت عليه الباقة، وبعدها أكد التجديد من النموذج.';
-  $('openFullRenewal').href='admin-renew-v2.html?customer_id='+encodeURIComponent(c.id);$('missingPrimaryActions').hidden=false;return
- }
  $('paymentHint').textContent='جاري مراجعة بيانات التجديد…';
  paymentOpening=true;setBusy(true);$('closePayment').disabled=true;try{
   let reward=null;
@@ -166,7 +162,7 @@ async function openPayment(c,mode){
   $('paymentState').value=prior==='آجل'?'unpaid':payMethods.includes(prior)?'paid':'';
   $('paymentMethod').value=payMethods.includes(prior)?prior:'';
   $('paymentFollowFields').hidden=mode==='activate';$('quickConfirmActions').hidden=mode!=='activate';$('followPaymentActions').hidden=mode==='activate';
-  $('paymentHint').textContent=mode==='activate'?(gift?'التأكيد يعني إن الباقة والـ'+gift+' جيجا هدية تم تفعيلها عند الشركة.':'التأكيد بعد تفعيل الباقة عند الشركة.')+' بدون دفع يُسجل في دفتر الديون.':'متابعة فقط؛ لا تسجل تفعيلًا أو حركة مالية.';
+  $('paymentHint').textContent=mode==='activate'?(gift?'التأكيد يعني إن الباقة والـ'+gift+' جيجا هدية تم تفعيلها عند الشركة.':'التأكيد بعد تفعيل الباقة عند الشركة.')+' بدون دفع يُسجل في دفتر الديون.'+(!digits(c.primary_number)?' الرقم الأساسي غير مربوط؛ يمكن إضافته لاحقًا من بيانات العميل.':''):'متابعة فقط؛ لا تسجل تفعيلًا أو حركة مالية.';
   $('paymentError').textContent='';syncPaymentFields();$('paymentModal').hidden=false;
  }catch(e){$('paymentHint').textContent='لم يتم تسجيل أي تجديد.';$('paymentError').textContent='تعذر فتح تأكيد التجديد: '+e.message+'؛ اقفل النافذة وحاول مرة أخرى.'}finally{paymentOpening=false;setBusy(false);$('closePayment').disabled=false}
 }
