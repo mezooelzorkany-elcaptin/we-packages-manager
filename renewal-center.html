@@ -34,7 +34,7 @@ html body .wrap .badge{background:#3b2d15!important;color:#f8d98c!important;bord
 html body .wrap .badge.sent{background:#1c3b2d!important;color:#b6f0cd!important;border-color:#396f53!important}
 html body .wrap .badge.skipped{background:#40252b!important;color:#ffc1c4!important;border-color:#704048!important}
 html body .wrap .toast{background:#1c3b2d!important;color:#b6f0cd!important;border:1px solid #396f53!important}
-html body .wrap .center-error,html body .wrap .error{color:#ffb3bb!important}
+html body .wrap .center-error,html body .wrap .error,html body .center-modal .center-error{color:#ffb3bb!important} #paymentError:empty{display:none}
 html body .wrap input,html body .wrap select,html body .center-modal select{background:#101115!important;color:#f3f0e8!important;border-color:#645234!important;color-scheme:dark}
 html body .wrap .btn:disabled{opacity:.75!important}
 html body .wrap .tab:focus-visible,html body .wrap .btn:focus-visible,html body .wrap input:focus-visible,html body .wrap select:focus-visible{outline:2px solid #f5d27a!important;outline-offset:2px}
@@ -50,7 +50,7 @@ html body .wrap .tab:focus-visible,html body .wrap .btn:focus-visible,html body 
 <nav class="center-tabs"><button class="tab active" data-view="renew">إدارة التجديد</button><button class="tab" data-view="allocate">التوزيع الذكي</button><button class="tab center-hide" id="financeTab" data-view="finance">حساب الأرباح</button></nav>
 <section id="content" style="margin-top:14px"><div class="loading">⏳ جاري تحميل البيانات...</div></section>
 </main>
-<div id="paymentModal" class="center-modal" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="paymentTitle"><button id="closePayment" class="btn secondary" type="button" style="float:left;padding:6px 12px" aria-label="إلغاء">✕</button><h2 id="paymentTitle">تأكيد التجديد</h2><p id="paymentCustomer" class="hint"></p><p id="paymentPrize" class="hint center-gold" hidden></p><div id="paymentFollowFields" hidden><label for="paymentState">حالة الدفع</label><select id="paymentState" class="center-select"><option value="">اختار حالة الدفع</option><option value="paid">✅ العميل دفع</option><option value="unpaid">لم يدفع / آجل</option></select><div id="paymentMethodWrap" hidden><label for="paymentMethod">طريقة الدفع</label><select id="paymentMethod" class="center-select"><option value="">اختار طريقة الدفع</option><option>الدفع النقدي</option><option>InstaPay</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>محفظة إلكترونية</option></select></div></div><p class="hint" id="paymentHint"></p><p class="center-error" id="paymentError" role="alert"></p><div id="quickConfirmActions" class="actions"><button id="confirmPaid" class="btn primary" type="button">تأكيد بالدفع</button><button id="confirmUnpaid" class="btn secondary" type="button">تأكيد بدون دفع</button></div><div id="followPaymentActions" class="actions" hidden><button id="savePayment" class="btn primary" type="button">حفظ المتابعة</button></div></div></div>
+<div id="paymentModal" class="center-modal" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="paymentTitle"><button id="closePayment" class="btn secondary" type="button" style="float:left;padding:6px 12px" aria-label="إلغاء">✕</button><h2 id="paymentTitle">تأكيد التجديد</h2><p id="paymentCustomer" class="hint"></p><p id="paymentPrize" class="hint center-gold" hidden></p><div id="paymentFollowFields" hidden><label for="paymentState">حالة الدفع</label><select id="paymentState" class="center-select"><option value="">اختار حالة الدفع</option><option value="paid">✅ العميل دفع</option><option value="unpaid">لم يدفع / آجل</option></select><div id="paymentMethodWrap" hidden><label for="paymentMethod">طريقة الدفع</label><select id="paymentMethod" class="center-select"><option value="">اختار طريقة الدفع</option><option>الدفع النقدي</option><option>InstaPay</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>محفظة إلكترونية</option></select></div></div><p class="hint" id="paymentHint"></p><p class="center-error" id="paymentError" role="alert"></p><div id="quickConfirmActions" class="actions"><button id="confirmPaid" class="btn primary" type="button">تأكيد بالدفع</button><button id="confirmUnpaid" class="btn secondary" type="button">تأكيد بدون دفع</button></div><div id="missingPrimaryActions" class="actions" hidden><a id="openFullRenewal" class="btn primary center-link" href="admin-renew-v2.html">اختيار الرقم الأساسي وإكمال التجديد</a></div><div id="followPaymentActions" class="actions" hidden><button id="savePayment" class="btn primary" type="button">حفظ المتابعة</button></div></div></div>
 <script>
 
 const U='https://pgvbynefhqmyzjtccttl.supabase.co',K='sb_publishable_RMNG3j5xrijQx3HcbfEkbQ_wZkoJGrY';
@@ -67,7 +67,7 @@ const wheelLabels={none:'حظ أوفر',gb10:'هدية 10 جيجا',gb15:'هدي
 function wheelBadge(c){const r=wheelResults.get(String(c.id)),i=wheelIntents.get(String(c.id));const intent=i?'<div class="center-wheel-prize"><strong>'+(i.intent==='yes'?'✅ العميل أكد إنه هيجدد':'⚠ العميل قال مش هيجدد')+'</strong><br><small>رد العميل من صفحة العجلة — للمراجعة، لا يغير حالة التجديد تلقائيًا.</small></div>':'';if(!r)return intent;const base=Number(String(c.package_name||'').match(/[0-9]+(?:\.[0-9]+)?/)?.[0]||c.allocated_gb||0),gift=r.reward==='gb10'?10:r.reward==='gb15'?15:0;const note=r.reward==='discount40'?'المستحق في هذه الدورة: '+money(amount(c)):gift?'الباقة '+fmt(base)+' + '+fmt(gift)+' هدية = '+fmt(base+gift)+' جيجا؛ فعّل الهدية يدويًا عند التجديد.':'النتيجة مسجلة.';return intent+'<div class="center-wheel-prize"><strong>🎡 '+esc(wheelLabels[r.reward]||'نتيجة محفوظة')+'</strong><br><small>'+esc(note)+'</small></div>'}
 function wheelSummary(){if(wheelError)return '<p class="hint center-error">تعذر تحديث نتائج عجلة الحظ، حاول التحديث.</p>';if(!wheelCampaign)return '';const count=k=>Array.from(wheelResults.values()).filter(x=>x.reward===k).length;const n=wheelResults.size,yes=Array.from(wheelIntents.values()).filter(i=>i.intent==='yes').length,no=Array.from(wheelIntents.values()).filter(i=>i.intent==='no').length;return '<div class="center-wheel-prize"><strong>🎡 عجلة الحظ · '+(wheelCampaign.enabled?'مفعّلة':'غير مفعّلة')+'</strong><div class="meta">تم تسجيل '+fmt(n)+' من '+fmt(wheelCampaign.max_draws)+' لفة</div><div class="center-row"><span>أكدوا التجديد من العجلة</span><strong>'+fmt(yes)+'</strong></div><div class="center-row"><span>قالوا مش هيجددوا</span><strong>'+fmt(no)+'</strong></div>'+Object.keys(wheelLabels).map(k=>'<div class="center-row"><span>'+esc(wheelLabels[k])+'</span><strong>'+fmt(count(k))+' / '+fmt(wheelCampaign[k])+'</strong></div>').join('')+'</div>'}
 async function fetchWheel(cycle){const [r,c,i]=await Promise.all([db.from('cb_ny27_wheel_results').select('customer_id,reward,claimed_at').eq('cycle_date',cycle),db.from('cb_ny27_wheel_campaign').select('enabled,max_draws,gb10,gb15,discount40,none') .eq('cycle_date',cycle).maybeSingle(),db.from('cb_ny27_wheel_intents').select('customer_id,intent,updated_at').eq('cycle_date',cycle)]);if(r.error||c.error||i.error)throw Error('wheel unavailable');return {results:new Map((r.data||[]).map(x=>[String(x.customer_id),x])),intents:new Map((i.data||[]).map(x=>[String(x.customer_id),x])),campaign:c.data||null}}
-async function refreshWheel(){if(wheelBusy||loading||!role||document.hidden||view!=='renew')return;wheelBusy=true;const key=cycleDate();try{const x=await fetchWheel(key);if(key!==cycleDate()||loading)return;wheelResults=x.results;wheelIntents=x.intents;wheelCampaign=x.campaign;wheelError='';document.querySelectorAll('[data-wheel-id]').forEach(el=>{const c=all.find(y=>String(y.id)===el.dataset.wheelId);if(c)el.innerHTML=wheelBadge(c)});document.querySelectorAll('[data-due-id]').forEach(el=>{const c=all.find(y=>String(y.id)===el.dataset.dueId);if(c)el.textContent=money(amount(c))});if(renewList==='wheel'||renewList==='wheel_pending'||filter==='wheel_yes'||filter==='wheel_no')renderRows();updateWheelProgress();renderStats();if($('wheelSummary'))$('wheelSummary').innerHTML=wheelSummary()}catch{if(key===cycleDate()){wheelError='unavailable';renderStats();updateWheelProgress();if(renewList==='wheel'||renewList==='wheel_pending'||filter==='wheel_yes'||filter==='wheel_no')renderRows();if($('wheelSummary'))$('wheelSummary').innerHTML=wheelSummary()}}finally{wheelBusy=false}}
+async function refreshWheel(){if(wheelBusy||loading||!role||document.hidden||view!=='renew')return;wheelBusy=true;const key=cycleDate(),previousRows=visibleRows().map(c=>String(c.id)).join(',');try{const x=await fetchWheel(key);if(key!==cycleDate()||loading)return;wheelResults=x.results;wheelIntents=x.intents;wheelCampaign=x.campaign;wheelError='';document.querySelectorAll('[data-wheel-id]').forEach(el=>{const c=all.find(y=>String(y.id)===el.dataset.wheelId);if(c){const html=wheelBadge(c);if(el.innerHTML!==html)el.innerHTML=html}});document.querySelectorAll('[data-due-id]').forEach(el=>{const c=all.find(y=>String(y.id)===el.dataset.dueId);if(c)el.textContent=money(amount(c))});if(previousRows!==visibleRows().map(c=>String(c.id)).join(','))renderRows();updateWheelProgress();renderStats();if($('wheelSummary'))$('wheelSummary').innerHTML=wheelSummary()}catch{if(key===cycleDate()){wheelError='unavailable';renderStats();updateWheelProgress();if(previousRows!==visibleRows().map(c=>String(c.id)).join(','))renderRows();if($('wheelSummary'))$('wheelSummary').innerHTML=wheelSummary()}}finally{wheelBusy=false}}
 let renewList='pending',selectMode=false,selected=new Set();
 let role=null,day=1,view='renew',month='',all=[],lines=[],cycles=[],costs=[],debts=[],orders=[],byCycle=new Map(),loading=false,plan=null,filter='all',search='',payId=null,payContext=null,paymentOpening=false;
 const cycleDate=()=>month+'-'+String(day).padStart(2,'0');
@@ -136,13 +136,24 @@ async function setStage(c,s,p=null){return perform(async()=>{const r=await db.rp
 const payMethods=['الدفع النقدي','InstaPay','فودافون كاش','تحويل بنكي','محفظة إلكترونية'];
 const prizeGb=r=>r==='gb10'?10:r==='gb15'?15:0;
 const activationAmount=(c,r)=>Math.max(0,Number(c.last_price||0)-Number(c.discount_amount||0)-(r==='discount40'?30:0));
-function closePayment(){ $('paymentModal').hidden=true;payId=null;payContext=null; }
+function closePayment(){if(loading)return;$('paymentModal').hidden=true;payId=null;payContext=null; }
 function syncPaymentFields(){const st=$('paymentState').value;$('paymentMethodWrap').hidden=st!=='paid';$('paymentMethod').disabled=st!=='paid';}
 async function openPayment(c,mode){
  if(paymentOpening||loading||['activated','skipped'].includes(stage(c)))return;
- const key=cycleDate();if(c.next_renewal_date!==key){notify('موعد العميل مختلف عن الدورة المختارة؛ حدّث القائمة.',true);return}
- if(mode==='activate'&&!digits(c.primary_number)){notify('العميل غير مربوط برقم أساسي. اربطه أولًا أو استخدم نموذج التجديد الكامل.',true);return}
- paymentOpening=true;setBusy(true);try{
+ const key=cycleDate();
+ payId=null;payContext=null;
+ $('paymentTitle').textContent=mode==='activate'?'تأكيد التجديد':'تسجيل متابعة الدفع';
+ $('paymentCustomer').textContent=c.subscriber_name+' · '+c.phone+' · '+c.package_name;
+ $('paymentPrize').hidden=true;$('paymentFollowFields').hidden=true;
+ $('quickConfirmActions').hidden=true;$('followPaymentActions').hidden=true;$('missingPrimaryActions').hidden=true;
+ $('paymentError').textContent='';$('paymentHint').textContent='';$('paymentModal').hidden=false;
+ if(c.next_renewal_date!==key){$('paymentError').textContent='موعد العميل مختلف عن الدورة المختارة؛ اقفل النافذة واضغط تحديث.';return}
+ if(mode==='activate'&&!digits(c.primary_number)){
+  $('paymentHint').textContent='العميل لسه مش مربوط برقم أساسي. اختار الرقم اللي فعلت عليه الباقة، وبعدها أكد التجديد من النموذج.';
+  $('openFullRenewal').href='admin-renew-v2.html?customer_id='+encodeURIComponent(c.id);$('missingPrimaryActions').hidden=false;return
+ }
+ $('paymentHint').textContent='جاري مراجعة بيانات التجديد…';
+ paymentOpening=true;setBusy(true);$('closePayment').disabled=true;try{
   let reward=null;
   if(key==='2027-01-01'){const fresh=await fetchWheel(key);if(key!==cycleDate())throw Error('تغيرت الدورة؛ افتح العميل مرة أخرى.');wheelResults=fresh.results;wheelIntents=fresh.intents;wheelCampaign=fresh.campaign;wheelError='';reward=fresh.results.get(String(c.id))?.reward||null}
   if(key!==cycleDate())return;
@@ -157,7 +168,7 @@ async function openPayment(c,mode){
   $('paymentFollowFields').hidden=mode==='activate';$('quickConfirmActions').hidden=mode!=='activate';$('followPaymentActions').hidden=mode==='activate';
   $('paymentHint').textContent=mode==='activate'?(gift?'التأكيد يعني إن الباقة والـ'+gift+' جيجا هدية تم تفعيلها عند الشركة.':'التأكيد بعد تفعيل الباقة عند الشركة.')+' بدون دفع يُسجل في دفتر الديون.':'متابعة فقط؛ لا تسجل تفعيلًا أو حركة مالية.';
   $('paymentError').textContent='';syncPaymentFields();$('paymentModal').hidden=false;
- }catch(e){notify('تعذر فتح تأكيد التجديد: '+e.message,true)}finally{paymentOpening=false;setBusy(false)}
+ }catch(e){$('paymentHint').textContent='لم يتم تسجيل أي تجديد.';$('paymentError').textContent='تعذر فتح تأكيد التجديد: '+e.message+'؛ اقفل النافذة وحاول مرة أخرى.'}finally{paymentOpening=false;setBusy(false);$('closePayment').disabled=false}
 }
 async function savePayment(quickState=null){
  if(loading||!payContext)return;
@@ -166,9 +177,11 @@ async function savePayment(quickState=null){
  if(ctx.mode==='follow'&&st==='paid'&&!payMethods.includes(method)){ $('paymentError').textContent='حدد طريقة الدفع.';return }
  if(ctx.key!==cycleDate()){closePayment();notify('تغيرت دورة التجديد؛ افتح العميل مرة أخرى.',true);return}
  const unpaid=st==='unpaid',paymentMethod=unpaid?'آجل':ctx.mode==='activate'?(ctx.prior&&ctx.prior!=='آجل'?ctx.prior:'مدفوع (طريقة غير محددة)'):method;
- closePayment();
- if(ctx.mode==='follow'){await setStage(c,unpaid?'debt':'paid',paymentMethod);return}
- await perform(async()=>{
+ if(ctx.mode==='follow'){closePayment();await setStage(c,unpaid?'debt':'paid',paymentMethod);return}
+ $('paymentError').textContent='';$('paymentHint').textContent='جاري حفظ التجديد…';
+ for(const id of ['confirmPaid','confirmUnpaid','closePayment'])$(id).disabled=true;
+ setBusy(true);
+ try{
   const latest=await db.from('customers').select('id,status,deleted_at,skip_renewal_month,next_renewal_date,last_renewed_at,package_name,allocated_gb,primary_number,last_price,discount_amount').eq('id',c.id).maybeSingle();
   if(latest.error||!latest.data)throw Error('تعذر مراجعة بيانات العميل قبل الحفظ.');
   const v=latest.data;if(v.status!=='active'||v.deleted_at||String(v.skip_renewal_month||'').slice(0,7)===ctx.month||['next_renewal_date','last_renewed_at','package_name','allocated_gb','primary_number','last_price','discount_amount'].some(k=>String(v[k]??'')!==String(c[k]??'')))throw Error('تغيرت بيانات العميل؛ حدّث المركز وأعد تأكيد التجديد.');
@@ -177,8 +190,12 @@ async function savePayment(quickState=null){
   const gift=prizeGb(reward),notes='مركز إدارة التجديدات'+(gift?' | جائزة عجلة يناير: '+gift+' جيجا هدية تم تأكيد تنفيذها':reward==='discount40'?' | جائزة عجلة يناير: خصم 30 جنيه':'');
   const r=await db.rpc('cb_atomic_renewal_v1',{p_customer_id:c.id,p_expected_due:c.next_renewal_date,p_expected_last:c.last_renewed_at||null,p_cycle:ctx.key,p_next:monthKey(ctx.month,1)+'-'+String(ctx.day).padStart(2,'0'),p_type:ctx.day===1?'day_1':'day_16',p_day:ctx.day,p_amount:ctx.due,p_payment:paymentMethod,p_unpaid:unpaid,p_primary:null,p_consumed:false,p_shot:null,p_notes:notes});
   if(r.error)throw Error(r.error.message);if(!r.data?.order_number)throw Error('لم يتم تأكيد نتيجة العملية');
-  return r.data.already_saved?'تم التسجيل سابقًا بدون تكرار':(unpaid?'تم تسجيل التجديد وإضافة الدين: ':'تم تسجيل التجديد المدفوع: ')+r.data.order_number;
- })
+  const msg=r.data.already_saved?'تم التسجيل سابقًا بدون تكرار':(unpaid?'تم تسجيل التجديد وإضافة الدين: ':'تم تسجيل التجديد المدفوع: ')+r.data.order_number;
+  setBusy(false);closePayment();await load();notify(msg);
+ }catch(e){
+  $('paymentHint').textContent='لم يتم تأكيد الحفظ؛ راجع السبب قبل إعادة المحاولة.';
+  $('paymentError').textContent=e.message||'تعذر حفظ التجديد. حدّث المركز وراجع سجل العميل.';
+ }finally{setBusy(false);for(const id of ['confirmPaid','confirmUnpaid','closePayment'])$(id).disabled=false}
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||loading)return;if(b.dataset.list){renewList=b.dataset.list;filter='all';search='';selectMode=false;selected.clear();renderRenew();return}if(b.dataset.day){day=Number(b.dataset.day);renewList='pending';selectMode=false;selected.clear();filter='all';search='';document.querySelectorAll('[data-day]').forEach(x=>x.classList.toggle('active',x===b));await load();return}if(b.dataset.view){view=b.dataset.view;plan=null;selectMode=false;selected.clear();document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));render();return}if(!b.dataset.action)return;const act=b.dataset.action,id=b.dataset.id;if(act==='cost'){if(role!=='owner')return;let val=$('cost-'+id).value;if(val.trim()===''||!Number.isFinite(Number(val))||Number(val)<0||Number(val)>1000000){notify('أدخل تكلفة صحيحة',true);return}await perform(async()=>{const r=await db.from('cb_line_cycle_costs').upsert({primary_id:Number(id),cycle_month:month+'-01',cost:Number(val),updated_at:new Date().toISOString()},{onConflict:'primary_id,cycle_month'});if(r.error)throw Error(r.error.message);return 'تم حفظ التكلفة للشهر المختار'});return}const c=all.find(x=>String(x.id)===id);if(!c)return;
 if(act==='pay'){await openPayment(c,'follow');return}if(act==='activate'){await openPayment(c,'activate');return}if(act==='skip'||act==='restore'){if(!confirm((act==='skip'?'استبعاد':'إرجاع')+' '+c.subscriber_name+' لدورة '+month+'؟'))return;await perform(async()=>{let q=db.from('customers').update({skip_renewal_month:act==='skip'?month+'-01':null}).eq('id',c.id).eq('next_renewal_date',cycleDate()).is('deleted_at',null);if(act==='restore')q=q.gte('skip_renewal_month',month+'-01').lt('skip_renewal_month',monthKey(month,1)+'-01');const r=await q.select('id');if(r.error||!r.data?.length)throw Error(r.error?.message||'تغيرت بيانات العميل؛ حدّث القائمة');return 'تم تحديث الاستبعاد'})}});
