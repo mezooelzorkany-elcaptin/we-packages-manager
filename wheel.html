@@ -24,13 +24,13 @@ input{background:#111216;border-color:#927139;color:#fff8e8}input::placeholder{c
 
 .rules-list{margin:9px 0 0;padding:0 18px 0 0;color:var(--muted);font-size:14px;line-height:1.9}.rules-list li::marker{color:var(--gold)}
 </style></head><body><main>
-<div class="top" hidden id="campaignTop"><div class="brand"><img class="brand-logo" src="logo.png" alt="CASH BACK باقات" width="210" height="118"></div><div class="badge">HAPPY NEW YEAR 2027</div></div>
-<header hidden id="campaignHeader"><small>مفاجأة رأس السنة من CASH BACK</small><h1>عجلة الحظ</h1><p>لف العجلة واكتشف مفاجأتك!</p><span class="date">تجديد 1 يناير 2027</span><p class="subtle" role="note">تم تقليل عدد الفرص والجوائز المتبقية؛ الجوائز السابقة محفوظة والسحب عشوائي من المتاح.</p></header>
-<div class="card" id="loading" role="status">بنجهز الصفحة…</div>
-<section id="registration" class="card" hidden><div class="entry-title"><span class="tag">خطوة 1 من 3</span><h2>أهلاً بيك!</h2><p class="entry-sub">سجّل بيانات باقتك عشان تبدأ اللفة.</p></div><form id="reg">
+<div class="top" id="campaignTop"><div class="brand"><img class="brand-logo" src="logo.png" alt="CASH BACK باقات" width="210" height="118"></div><div class="badge">HAPPY NEW YEAR 2027</div></div>
+<header id="campaignHeader"><small>مفاجأة رأس السنة من CASH BACK</small><h1>عجلة الحظ</h1><span class="date">تجديد 1 يناير 2027</span></header>
+<div class="card" id="loading" role="status" hidden>بنجهز الصفحة…</div><section id="closed" class="card" role="status" style="padding:30px 16px"><span class="tag">🎁 انتهت المسابقة</span><h2 style="font-size:28px;margin:16px 0 10px">انتهى توزيع الجوائز</h2><p style="font-size:21px;color:var(--light)">كل سنة وحضرتك طيب ❤️</p><p>شكرًا لمشاركتكم وثقتكم في CASH BACK.</p><p class="subtle">الجوائز اللي تم تسجيلها محفوظة لأصحابها.</p><button id="reviewResult" type="button" class="sound" style="min-height:42px;border-radius:12px">عرض نتيجة لفة سابقة</button></section>
+<section id="registration" class="card" hidden><div class="entry-title"><span class="tag">نتيجة سابقة</span><h2>عرض نتيجتك المحفوظة</h2><p class="entry-sub">من نفس المتصفح، اكتب الاسم ورقم الباقة اللي استخدمتهم وقت اللفة.</p></div><form id="reg">
 <label for="name">الاسم</label><input id="name" required maxlength="70" autocomplete="off" placeholder="اكتب اسمك بالكامل">
 <label for="phone">رقم الباقة</label><input id="phone" required type="tel" inputmode="numeric" dir="ltr" maxlength="16" autocomplete="off" placeholder="01xxxxxxxxx">
-<p class="form-note">اكتب رقم الباقة المسجل عند CASH BACK. لكل عميل محاولة واحدة فقط.</p><div class="error" id="err" role="alert"></div><button class="button" type="submit">ادخل عجلة الحظ 🎡</button></form></section>
+<p class="form-note">للاستعلام عن نتيجة محفوظة فقط؛ لا توجد لفات جديدة.</p><div class="error" id="err" role="alert"></div><button class="button" type="submit">عرض النتيجة المحفوظة</button></form><button id="backToClosed" type="button" class="sound">رجوع</button></section>
 <section id="commitment" class="card" hidden><span class="tag">خطوة 2 من 3</span><h2>هتجدد باقتك يوم 1 يناير؟</h2><p id="intentStatus">أكد قرارك عشان نعرف نجهز تجديدك وهديتك.</p><button type="button" class="button" id="renewYes">✅ أيوه، هجدد باقتي</button><button type="button" class="sound" id="renewNo" style="display:block;width:100%;min-height:46px;border-radius:12px;margin-top:10px;font-weight:bold">مش هجدد الشهر ده</button><p id="intentError" class="error" role="alert"></p></section>
 <section class="card stage" id="game" hidden><span class="tag" id="attempt">محاولة واحدة مجانية</span><h2 id="headline">حظك النهارده عامل إيه؟</h2><p id="welcome" class="subtle"></p><p id="subtitle">لف العجلة واستنى المؤشر يقف على جائزتك.</p>
 <div class="wheel-wrap"><div class="pointer" id="pointer" aria-hidden="true"></div><div class="wheel-shadow"><svg class="rotor" id="wheel" viewBox="0 0 400 400" role="img" aria-label="عجلة حظ بتسع خانات متساوية، ثلاث حظ أوفر، وخانتان لكل جائزة"></svg></div></div>
@@ -75,7 +75,7 @@ function initWheel(){
  svg+='<circle cx="200" cy="200" r="46" fill="#0e1014" stroke="#876123" stroke-width="3"/><circle cx="200" cy="200" r="36" fill="url(#hub)" stroke="#f1d27c" stroke-width="2"/><text x="200" y="196" font-size="15" font-weight="900" font-family="Arial" text-anchor="middle" fill="#24170c">CASH</text><text x="200" y="213" font-size="15" font-weight="900" font-family="Arial" text-anchor="middle" fill="#24170c">BACK</text>';
  $('wheel').innerHTML=svg;
 }
-function screen(id){for(const n of ['loading','registration','commitment','game'])$(n).hidden=n!==id}
+function screen(id){for(const n of ['loading','registration','commitment','game','closed'])$(n).hidden=n!==id}
 const norm=v=>v.replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[\s-]/g,'');
 async function api(action,intent){const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action,name:enteredName,phone:enteredPhone,intent,discountAmount:30}),cache:'no-store',referrerPolicy:'no-referrer'});const data=await res.json();if(!res.ok)throw Error(data.error||'unavailable');return data}
 function updateOdds(data){}
@@ -134,12 +134,7 @@ function reveal(data,animate){
  requestAnimationFrame(frame);
 }
 function confetti(){if(reduce())return;for(let i=0;i<24;i++){let el=document.createElement('i');el.className='spark';el.style.left=(18+Math.random()*64)+'vw';el.style.top='13vh';el.style.setProperty('--drift',(Math.random()*280-140)+'px');el.style.animationDelay=(Math.random()*.25)+'s';document.body.append(el);setTimeout(()=>el.remove(),1800)}}
-async function spin(){
- if(busy||result||!registered)return;primeAudio();busy=true;$('spin').disabled=true;$('spin').textContent='العجلة بتلف…';$('notification').textContent='';$('subtitle').textContent='لحظة، بنحدد النتيجة…';
- try{const data=await api('claim');if(data.state==='confirm_renewal'){registered=false;showCommitment(false);return}if(!valid(data))throw Error('unavailable');reveal(data,true)}
- catch{try{const data=await api('status');if(valid(data)){reveal(data,true);return}}catch{} $('spin').disabled=false;$('spin').textContent='حاول مرة أخرى';$('notification').textContent='تعذر الاتصال. تقدر تحاول تاني بدون تكرار النتيجة.'}
- finally{busy=false}
-}
+async function spin(){showClosed()}
 $('spin').onclick=spin;
 $('reg').onsubmit=async e=>{
  e.preventDefault();const name=$('name').value.trim().replace(/\s+/g,' ');let phone=norm($('phone').value);
@@ -147,16 +142,20 @@ $('reg').onsubmit=async e=>{
  if(name.length<2||name.length>70){$('err').textContent='اكتب اسمك بالكامل بشكل صحيح.';return}
  if(!/^01[0125][0-9]{8}$/.test(phone)){$('err').textContent='اكتب رقم باقة صحيح من 11 رقم.';return}
  if(busy)return;busy=true;enteredName=name;enteredPhone=phone;const submit=$('reg').querySelector('button');submit.disabled=true;$('err').textContent='جاري التحقق من بيانات الباقة…';
- try{if(!directToken)token=await getBrowserToken(phone);const data=await api(directToken?'register':'register_public');if(valid(data)){registered=true;screen('game');reveal(data,false);return}if(data.state!=='ready'){$('err').textContent=data.state==='closed'?'المشاركة غير متاحة الآن.':'تأكد من رقم الباقة المسجل، ولو سجلت قبل كده افتح نفس المتصفح.';return}
- updateOdds(data);$('err').textContent='';if(data.renewal_intent==='yes'){enterGame(data)}else showCommitment(data.renewal_intent==='no');
+ try{if(!directToken)token=await getSavedBrowserToken(phone);if(!token){$('err').textContent='مفيش نتيجة سابقة محفوظة في المتصفح ده. تواصل مع CASH BACK للمراجعة.';return}
+ const data=await api('status');if(valid(data)){registered=true;screen('game');reveal(data,false);return}
+ $('err').textContent='تعذر عرض نتيجة محفوظة بهذه البيانات؛ تواصل مع CASH BACK للمراجعة.';
  }catch{$('err').textContent='تعذر التحقق الآن؛ حاول مرة أخرى.'}finally{busy=false;submit.disabled=false}
 };
 function showCommitment(declined=false){registered=false;screen('commitment');$('intentStatus').textContent=declined?'تم تسجيل إنك مش هتجدد الشهر ده. لو غيّرت رأيك، لسه تقدر تأكد التجديد قبل ما العرض يقفل.':'أكد قرارك عشان نعرف نجهز تجديدك وهديتك.';$('renewNo').disabled=declined;$('intentError').textContent='';window.scrollTo({top:0,behavior:'smooth'})}
 function enterGame(data){updateOdds(data);$('welcome').textContent='أهلاً يا '+enteredName.split(' ')[0]+'، لفة واحدة ليك!';$('spin').disabled=false;$('spin').textContent='لف العجلة 🎡';registered=true;screen('game');window.scrollTo({top:0,behavior:'smooth'})}
-async function chooseIntent(intent){if(busy)return;busy=true;$('renewYes').disabled=true;$('renewNo').disabled=true;$('intentError').textContent='جاري حفظ قرارك…';try{const d=await api('renewal_intent',intent);if(valid(d)){registered=true;screen('game');reveal(d,false);return}if(d.state==='declined'){showCommitment(true);return}if(d.state==='ready'&&d.renewal_intent==='yes'){enterGame(d);return}$('intentError').textContent=d.state==='closed'?'المشاركة غير متاحة الآن.':'تعذر تسجيل القرار، حاول مرة أخرى.'}catch{$('intentError').textContent='تعذر الاتصال، حاول مرة أخرى.'}finally{busy=false;$('renewYes').disabled=false;$('renewNo').disabled=$('intentStatus').textContent.startsWith('تم تسجيل')}}
+async function chooseIntent(intent){showClosed()}
 $('renewYes').onclick=()=>chooseIntent('yes');$('renewNo').onclick=()=>chooseIntent('no');
 async function getBrowserToken(phone){const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(phone)))).map(x=>x.toString(16).padStart(2,'0')).join('');const key='cb-wheel-ny27-'+hash;let saved;try{saved=localStorage.getItem(key)}catch{}if(saved&&/^[0-9a-f]{64}$/.test(saved))return saved;const next=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(key,next)}catch{}return next}
-async function init(){initWheel();for(const id of ['campaignTop','campaignHeader','campaignPrizes','campaignRules'])$(id).hidden=false;screen('registration')}
+async function getSavedBrowserToken(phone){const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(phone)))).map(x=>x.toString(16).padStart(2,'0')).join('');try{const saved=localStorage.getItem('cb-wheel-ny27-'+hash);return /^[0-9a-f]{64}$/.test(saved||'')?saved:''}catch{return ''}}
+function showClosed(){screen('closed');$('spin').disabled=true;}
+$('reviewResult').onclick=()=>{screen('registration');$('err').textContent='';};$('backToClosed').onclick=showClosed;
+async function init(){initWheel();$('campaignTop').hidden=false;$('campaignHeader').hidden=false;showClosed()}
 let refreshingOdds=false;setInterval(async()=>{if(!registered||result||busy||refreshingOdds||document.hidden)return;refreshingOdds=true;try{const d=await api('status');if(!result&&!busy){if(valid(d))reveal(d,false);else if(d.state==='ready')updateOdds(d);else if(d.state==='closed'){$('spin').disabled=true;$('notification').textContent='انتهت المشاركة.'}}}catch{}finally{refreshingOdds=false}},5000);
 init();
 </script></body></html>
